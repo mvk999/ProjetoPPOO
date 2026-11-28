@@ -23,7 +23,21 @@ public abstract class ItemEncontravel {
         this.descricao = descricao;
     }
 
+    /**
+     * Consulta o texto que descreve o item.
+     *
+     * @return descrição do item
+     */
     public String getDescricao() {
         return descricao;
     }
+
+    /**
+     * Aplica o efeito da descoberta ao jogador.
+     *
+     * @param jogador jogador que encontrou o item
+     * @return mensagem da descoberta
+     * @throws NullPointerException se o jogador for nulo
+     */
+    public abstract String coletar(Jogador jogador);
 }

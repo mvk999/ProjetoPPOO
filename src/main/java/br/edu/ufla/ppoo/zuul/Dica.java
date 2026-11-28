@@ -13,4 +13,10 @@ public final class Dica extends ItemEncontravel {
     public Dica(String texto) {
         super(texto);
     }
+
+    @Override
+    public String coletar(Jogador jogador) {
+        jogador.registrarDica(getDescricao());
+        return "Voce encontrou uma dica: " + getDescricao();
+    }
 }

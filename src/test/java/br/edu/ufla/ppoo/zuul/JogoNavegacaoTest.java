@@ -58,10 +58,13 @@ class JogoNavegacaoTest {
                 SALA_TV, SAIDAS_TV, SALA_JANTAR, SAIDAS_JANTAR,
                 CORREDOR, SAIDAS_CORREDOR,
                 "Voce esta em Quarto 1", "Saidas: leste", CORREDOR, SAIDAS_CORREDOR,
+                "Voce encontrou uma dica: O tesouro não está no(a) Corredor.",
                 "Voce esta em Quarto 2", "Saidas: oeste", CORREDOR, SAIDAS_CORREDOR,
                 "Voce esta em WC 1", "Saidas: leste", CORREDOR, SAIDAS_CORREDOR,
                 "Voce esta em WC 2", "Saidas: oeste", CORREDOR, SAIDAS_CORREDOR,
-                COZINHA, SAIDAS_COZINHA, "Voce esta em Área de Serviço", "Saidas: norte",
+                COZINHA, SAIDAS_COZINHA,
+                "Voce encontrou uma dica: O tesouro não está no(a) Cozinha.",
+                "Voce esta em Área de Serviço", "Saidas: norte",
                 COZINHA, SAIDAS_COZINHA, CORREDOR, SAIDAS_CORREDOR,
                 SALA_JANTAR, SAIDAS_JANTAR, SALA_TV, SAIDAS_TV, ENCERRAMENTO), eventos);
         List<String> contadores = consultarContadores();
@@ -178,6 +181,7 @@ class JogoNavegacaoTest {
         for (String linha : mensagens.toString(StandardCharsets.UTF_8).lines().toList()) {
             String mensagem = linha.startsWith("> ") ? linha.substring(2) : linha;
             if (mensagem.startsWith("Voce esta ") || mensagem.startsWith("Saidas: ")
+                    || mensagem.startsWith("Voce encontrou uma dica:")
                     || mensagem.equals("Ir pra onde?") || mensagem.equals(SEM_PASSAGEM)
                     || mensagem.startsWith("A porta está emperrada.")
                     || mensagem.equals("Suas palavras de comando sao:") || mensagem.startsWith("   ")
@@ -200,17 +204,12 @@ class JogoNavegacaoTest {
     }
 
     private void executarPrograma(BufferedReader entrada) {
-        SorteadorGabarito gabaritoFixo = new SorteadorGabarito() {
-            @Override
-            public ConfiguracaoGabarito sortear(List<String> nomesAmbientes) {
-                return new ConfiguracaoGabarito("Quarto 1", "Quarto 2", "Área de Serviço",
-                        "Corredor", "Cozinha", "Sala de Jantar", 1, 30);
-            }
-        };
+        ConfiguracaoGabarito gabaritoFixo = new ConfiguracaoGabarito("Quarto 1", "Quarto 2", "Área de Serviço",
+                "Corredor", "Cozinha", "Sala de Jantar", 1, 30);
         try (PrintStream saida = new PrintStream(mensagens, true, StandardCharsets.UTF_8);
                 PrintStream erros = new PrintStream(diagnosticos, true, StandardCharsets.UTF_8)) {
-            Jogo jogo = new Jogo(saida, sorteioPortas, gabaritoFixo, diretorioTemporario.resolve("gabarito.txt").toString());
-            Programa.executar(entrada, saida, erros, jogo);
+            Jogo jogo = new Jogo(saida, sorteioPortas, gabaritoFixo);
+            Programa.executarPartida(entrada, saida, erros, diretorioTemporario.resolve("gabarito.txt"), jogo);
         }
     }
 }

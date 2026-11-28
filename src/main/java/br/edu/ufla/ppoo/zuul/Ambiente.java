@@ -24,6 +24,7 @@ public class Ambiente {
      *
      * @param descricao descrição apresentada ao jogador
      * @throws NullPointerException se a descrição for nula
+     * @throws IllegalArgumentException se a descrição estiver em branco
      */
     public Ambiente(String descricao) {
         Objects.requireNonNull(descricao, "A descrição é obrigatória.");
@@ -55,22 +56,35 @@ public class Ambiente {
         this.nome = nome;
     }
 
+    /** {@return identificador estável do ambiente} */
     public String getId() {
         return id;
     }
 
+    /** {@return nome apresentado ao jogador} */
     public String getNome() {
         return nome;
     }
 
+    /**
+     * Define se há tesouro enterrado no ambiente.
+     *
+     * @param tesouroEnterrado presença do tesouro
+     */
     public void definirTesouroEnterrado(boolean tesouroEnterrado) {
         this.tesouroEnterrado = tesouroEnterrado;
     }
 
+    /** {@return {@code true} se ainda há tesouro enterrado no ambiente} */
     public boolean getTesouroEnterrado() {
         return tesouroEnterrado;
     }
 
+    /**
+     * Retira o tesouro enterrado, caso esteja presente.
+     *
+     * @return {@code true} se o tesouro foi recuperado
+     */
     public boolean recuperarTesouro() {
         if (!tesouroEnterrado) {
             return false;
@@ -79,6 +93,12 @@ public class Ambiente {
         return true;
     }
 
+    /**
+     * Deposita um item para a próxima coleta neste ambiente.
+     *
+     * @param item item a depositar
+     * @throws NullPointerException se o item for nulo
+     */
     public void adicionarItem(ItemEncontravel item) {
         itens.add(Objects.requireNonNull(item, "O item é obrigatório."));
     }

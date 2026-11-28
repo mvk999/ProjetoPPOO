@@ -1,0 +1,42 @@
+[mapa]
+####################
+#......#....#......#
+#QUARTO1.C..QUARTO2#
+#......#.O..#......#
+########.R..########
+#......#.R..#......#
+#.WC1....E....WC2..#
+#......#.D..#......#
+########.O..########
+#.SALA.#.R..#......#
+#JANTAR.....COZINHA#
+#......#....#......#
+##.....######.....##
+#........#....AREA.#
+#SALA.TV.#..SERVIÇO#
+#........#.........#
+####################
+
+[ambientes]
+quarto-1;Quarto 1;4;2
+quarto-2;Quarto 2;16;2
+lavabo;WC 1;4;6
+banheiro;WC 2;16;6
+sala-jantar;Sala de Jantar;4;10
+cozinha;Cozinha;16;10
+sala-tv;Sala de TV;4;14
+area-servico;Área de Serviço;16;14
+corredor;Corredor;9;6
+
+[portas]
+porta-tv-jantar;sala-tv;norte;sala-jantar;sul
+porta-cozinha-servico;cozinha;sul;area-servico;norte
+porta-quarto1-corredor;corredor;noroeste;quarto-1;leste
+porta-quarto2-corredor;corredor;nordeste;quarto-2;oeste
+porta-lavabo-corredor;corredor;oeste;lavabo;leste
+porta-banheiro-corredor;corredor;leste;banheiro;oeste
+porta-jantar-corredor;corredor;sudoeste;sala-jantar;leste
+porta-cozinha-corredor;corredor;sudeste;cozinha;oeste
+
+[inicio]
+sala-tv
