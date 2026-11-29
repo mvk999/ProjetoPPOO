@@ -1,9 +1,21 @@
 package br.edu.ufla.ppoo.zuul;
 
-import java.io.FileWriter;
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
+/**
+ * Grava os valores iniciais de uma partida em UTF-8.
+ */
 public class EscritorGabarito {
+
+    /**
+     * Cria um gravador de gabaritos.
+     */
+    public EscritorGabarito() {
+    }
 
     /**
      * Grava as configurações do jogo em um arquivo de texto.
@@ -13,8 +25,11 @@ public class EscritorGabarito {
      * @throws IOException caso ocorra um erro durante a gravação
      */
     public void gravar(String nomeArquivo, ConfiguracaoGabarito configuracao) throws IOException {
+        gravar(Path.of(nomeArquivo), configuracao);
+    }
 
-        try (FileWriter escritor = new FileWriter(nomeArquivo)) {
+    void gravar(Path arquivo, ConfiguracaoGabarito configuracao) throws IOException {
+        try (BufferedWriter escritor = Files.newBufferedWriter(arquivo, StandardCharsets.UTF_8)) {
 
             escritor.write("tesouro=" + configuracao.getAmbienteTesouro() + "\n");
 

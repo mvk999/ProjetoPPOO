@@ -12,6 +12,7 @@
 /nbproject/private/
 
 # Arquivos locais e temporarios
+/gabarito.txt
 *.log
 *.tmp
 Thumbs.db

@@ -15,6 +15,9 @@ public final class Jogador {
 
     /**
      * Cria um jogador com uma única carga explosiva.
+     *
+     * @param ambienteInicial ambiente em que o jogador começa
+     * @throws NullPointerException se o ambiente for nulo
      */
     public Jogador(Ambiente ambienteInicial) {
         ambienteAtual = Objects.requireNonNull(ambienteInicial, "O ambiente inicial é obrigatório.");
@@ -23,6 +26,7 @@ public final class Jogador {
         coletarItens(ambienteAtual.retirarItens());
     }
 
+    /** {@return ambiente ocupado pelo jogador} */
     public Ambiente getAmbienteAtual() {
         return ambienteAtual;
     }
@@ -31,17 +35,15 @@ public final class Jogador {
      * Move o jogador para o ambiente informado.
      *
      * @param destino ambiente de destino
-     * @return itens encontrados ao entrar no ambiente
+     * @return mensagens dos itens encontrados, em ordem de coleta
      * @throws NullPointerException se o destino for nulo
      */
-    public List<ItemEncontravel> moverPara(Ambiente destino) {
-        Ambiente ambienteDestino = Objects.requireNonNull(destino, "O ambiente de destino é obrigatório.");
-        List<ItemEncontravel> itensEncontrados = ambienteDestino.retirarItens();
-        coletarItens(itensEncontrados);
-        ambienteAtual = ambienteDestino;
-        return itensEncontrados;
+    public List<String> moverPara(Ambiente destino) {
+        ambienteAtual = Objects.requireNonNull(destino, "O ambiente de destino é obrigatório.");
+        return coletarItens(ambienteAtual.retirarItens());
     }
 
+    /** {@return {@code true} enquanto a carga ainda pode ser usada} */
     public boolean getCargaDisponivel() {
         return cargaDisponivel;
     }
@@ -49,17 +51,15 @@ public final class Jogador {
     /**
      * Consome a única carga explosiva do jogador.
      *
-     * @throws IllegalStateException se a carga já tiver sido usada
+     * @return {@code true} se o tesouro foi recuperado, ou {@code false} se
+     *         o ambiente não tinha tesouro ou a carga já foi usada
      */
     public boolean consumirCarga() {
         if (!cargaDisponivel) {
             return false;
         }
         cargaDisponivel = false;
-        if(getAmbienteAtual().recuperarTesouro()) {
-            return true;
-        } 
-        return false;
+        return ambienteAtual.recuperarTesouro();
     }
 
     /**
@@ -72,6 +72,7 @@ public final class Jogador {
         this.chave = Objects.requireNonNull(chave, "A chave mestra não pode ser nula.");
     }
 
+    /** {@return chave coletada, inclusive se esgotada, ou {@code null} antes da coleta} */
     public ChaveMestra getChave() {
         return chave;
     }
@@ -82,12 +83,31 @@ public final class Jogador {
      * @throws IllegalStateException se o jogador não tiver uma chave utilizável
      */
     public void usarChave() {
-        if (chave == null || !chave.funcionando()) {
+        if (!tentarUsarChave()) {
             throw new IllegalStateException("O jogador não possui uma chave mestra utilizável.");
         }
-        chave.usar();
     }
 
+    /**
+     * Tenta usar uma unidade de durabilidade da chave mestra.
+     *
+     * @return {@code true} se a chave foi usada, ou {@code false} se estiver ausente ou esgotada
+     */
+    boolean tentarUsarChave() {
+        if (chave == null || !chave.funcionando()) {
+            return false;
+        }
+        chave.usar();
+        return true;
+    }
+
+    /**
+     * Anota o texto de uma dica na ordem em que foi descoberta.
+     *
+     * @param texto conteúdo da dica
+     * @throws NullPointerException se o texto for nulo
+     * @throws IllegalArgumentException se o texto estiver em branco
+     */
     public void registrarDica(String texto) {
         Objects.requireNonNull(texto, "A dica não pode ser vazia.");
         if (texto.isBlank()) {
@@ -96,6 +116,7 @@ public final class Jogador {
         dicasEncontradas.add(texto);
     }
 
+    /** {@return cópia imutável das dicas na ordem em que foram encontradas} */
     public List<String> getDicasEncontradas() {
         return List.<String>copyOf(dicasEncontradas);
     }
@@ -104,18 +125,15 @@ public final class Jogador {
      * Aplica ao jogador os itens encontrados em um ambiente.
      *
      * @param itens itens encontrados
+     * @return mensagens da descoberta, em ordem de coleta
      * @throws NullPointerException se a lista ou algum item for nulo
      */
-    public void coletarItens(List<ItemEncontravel> itens) {
-        Objects.requireNonNull(itens, "Os itens encontrados são obrigatórios.");
-        for (ItemEncontravel item : itens) {
-            Objects.requireNonNull(item, "O item encontrado não pode ser nulo.");
-            if (item instanceof Dica) {
-                Dica dica = (Dica) item;
-                registrarDica(dica.getDescricao());
-            } else if (item instanceof ChaveMestra) {
-                receberChave((ChaveMestra) item);
-            }
+    public List<String> coletarItens(List<ItemEncontravel> itens) {
+        List<ItemEncontravel> itensEncontrados = List.<ItemEncontravel>copyOf(itens);
+        List<String> mensagens = new ArrayList<String>();
+        for (ItemEncontravel item : itensEncontrados) {
+            mensagens.add(item.coletar(this));
         }
+        return List.<String>copyOf(mensagens);
     }
 }
