@@ -166,7 +166,7 @@ class ProgramaPontaAPontaTest {
         }
         assertTrue(mensagens.texto().contains("Voce esta em Sala de Jantar"));
         assertTrue(mensagens.texto().lines().toList()
-                .contains("Saídas: retorno → Sala de Televisão, leste → Corredor"));
+                .contains("Saídas: retorno -> Sala de Televisão, leste -> Corredor"));
         assertEquals(8, Files.readAllLines(gabarito, StandardCharsets.UTF_8).size());
         assertEquals("", diagnosticos.texto());
     }
