@@ -20,6 +20,13 @@ public final class ChaveMestra extends ItemEncontravel {
         this.durabilidade = durabilidade;
     }
 
+    /**
+     * Entrega a chave ao jogador quando ele entra no ambiente em que ela está.
+     *
+     * @param jogador jogador que encontrou a chave
+     * @return mensagem que informa a durabilidade da chave
+     * @throws NullPointerException se o jogador for nulo
+     */
     @Override
     public String coletar(Jogador jogador) {
         jogador.receberChave(this);

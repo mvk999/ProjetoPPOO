@@ -33,6 +33,25 @@ public record ResultadoAcao(
         String origemId,
         String portaId) {
 
+    /**
+     * Valida os dados da ação e guarda cópias imutáveis das listas.
+     *
+     * @param mensagens mensagens da ação na ordem em que ocorreram
+     * @param saidas direções disponíveis no ambiente atual
+     * @param dicasEncontradas dicas que o jogador já descobriu
+     * @param ambienteId identificador do ambiente atual
+     * @param nomeAmbiente nome do ambiente atual
+     * @param estado estado da partida após a ação
+     * @param tentativasRestantes quantidade de tentativas comuns ainda disponíveis
+     * @param chaveEncontrada indica se o jogador já encontrou a chave
+     * @param durabilidadeChave quantidade de usos restantes da chave, ou zero antes da descoberta
+     * @param houveMovimento indica se o jogador mudou de ambiente
+     * @param origemId identificador do ambiente anterior, vazio quando o jogador fica no mesmo lugar
+     * @param portaId identificador da porta usada, vazio quando o jogador fica no mesmo lugar
+     * @throws NullPointerException se uma lista, um de seus elementos ou outro dado obrigatório for nulo
+     * @throws IllegalArgumentException se o ambiente não tiver nome e identificador válidos, se os
+     *         contadores estiverem fora dos limites ou se a origem e a porta não corresponderem ao movimento
+     */
     public ResultadoAcao {
         mensagens = List.copyOf(Objects.requireNonNull(mensagens, "As mensagens são obrigatórias."));
         saidas = List.copyOf(Objects.requireNonNull(saidas, "As saídas são obrigatórias."));

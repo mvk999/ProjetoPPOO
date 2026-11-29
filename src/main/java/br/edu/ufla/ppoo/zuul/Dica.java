@@ -14,6 +14,13 @@ public final class Dica extends ItemEncontravel {
         super(texto);
     }
 
+    /**
+     * Registra o texto da dica entre as descobertas do jogador.
+     *
+     * @param jogador jogador que encontrou a dica
+     * @return mensagem que apresenta o texto encontrado
+     * @throws NullPointerException se o jogador for nulo
+     */
     @Override
     public String coletar(Jogador jogador) {
         jogador.registrarDica(getDescricao());

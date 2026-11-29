@@ -17,6 +17,13 @@ import java.util.Set;
  */
 public class HeuristicaAEstrela {
     private static final Comparator<No> POR_CUSTO_TOTAL = new Comparator<No>() {
+        /**
+         * Ordena os nós pelo custo total estimado do caminho.
+         *
+         * @param primeiro primeiro nó da comparação
+         * @param segundo segundo nó da comparação
+         * @return valor negativo, zero ou positivo conforme a ordem dos custos
+         */
         @Override
         public int compare(No primeiro, No segundo) {
             return Integer.compare(primeiro.getCustoF(), segundo.getCustoF());
@@ -120,6 +127,13 @@ public class HeuristicaAEstrela {
         return Collections.<Posicao>emptyList();
     }
 
+    /**
+     * Segue os nós anteriores a partir do destino e inverte a lista para devolver
+     * o caminho na ordem em que o personagem deve percorrê-lo.
+     *
+     * @param no último nó do caminho encontrado
+     * @return posições da origem ao destino
+     */
     private List<Posicao> reconstruirCaminho(No no) {
 
         List<Posicao> caminho = new ArrayList<Posicao>();
@@ -134,6 +148,13 @@ public class HeuristicaAEstrela {
         return caminho;
     }
 
+    /**
+     * Soma os deslocamentos horizontal e vertical entre duas posições.
+     *
+     * @param a primeira posição
+     * @param b segunda posição
+     * @return quantidade de passos em linha e coluna, sem considerar obstáculos
+     */
     private int distanciaManhattan(
             Posicao a,
             Posicao b) {
@@ -142,6 +163,12 @@ public class HeuristicaAEstrela {
              + Math.abs(a.getY() - b.getY());
     }
 
+    /**
+     * Lista as células livres acima, abaixo e ao lado da posição.
+     *
+     * @param posicao célula de referência
+     * @return células vizinhas pelas quais o personagem pode passar
+     */
     private List<Posicao> obterVizinhos(
             Posicao posicao) {
 
@@ -158,6 +185,13 @@ public class HeuristicaAEstrela {
         return vizinhos;
     }
 
+    /**
+     * Inclui uma posição na lista quando o mapa permite passar pela célula.
+     *
+     * @param vizinhos lista que recebe a posição válida
+     * @param x coluna da célula
+     * @param y linha da célula
+     */
     private void adicionarSePossivel(
             List<Posicao> vizinhos,
             int x,

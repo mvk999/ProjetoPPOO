@@ -30,6 +30,12 @@ final class CenarioGrafico {
     private final Map<String, Posicao> comodosPorNome;
     private final Map<String, Posicao> portasPorId;
 
+    /**
+     * Monta o mapa da janela a partir da planta e guarda as posições dos cômodos e das portas.
+     *
+     * @param casa configuração da casa com as coordenadas das portas
+     * @throws IllegalArgumentException se alguma porta não tiver coordenadas na planta
+     */
     CenarioGrafico(ConfiguracaoJogo casa) {
         List<String> grade = casa.getGrade();
         Set<Posicao> paredes = new HashSet<Posicao>();
@@ -72,6 +78,12 @@ final class CenarioGrafico {
         busca = new HeuristicaAEstrela(mapa);
     }
 
+    /**
+     * Monta o cenário gráfico com o arquivo de configuração padrão.
+     *
+     * @return cenário pronto para exibição
+     * @throws UncheckedIOException se o arquivo padrão não puder ser lido ou for inválido
+     */
     static CenarioGrafico carregarPadrao() {
         try {
             return new CenarioGrafico(new CarregadorConfiguracao().carregarPadrao());
@@ -80,18 +92,35 @@ final class CenarioGrafico {
         }
     }
 
+    /** {@return mapa com as paredes, os letreiros e as portas} */
     Mapa mapa() {
         return mapa;
     }
 
+    /** {@return posições dos cômodos por nome, na ordem da configuração} */
     Map<String, Posicao> referencias() {
         return comodosPorNome;
     }
 
+    /**
+     * Localiza o cômodo na planta pelo seu identificador.
+     *
+     * @param id identificador do cômodo
+     * @return posição do cômodo, ou {@code null} se o identificador não existir
+     */
     Posicao localizarComodo(String id) {
         return comodosPorId.get(id);
     }
 
+    /**
+     * Busca um caminho da origem até a porta e outro da porta até o destino.
+     * Junta os trechos deixando a célula da porta apenas uma vez na junção.
+     *
+     * @param origemId identificador do cômodo de saída
+     * @param portaId identificador da porta que o jogador atravessou
+     * @param destinoId identificador do cômodo de chegada
+     * @return posições da origem ao destino, ou lista vazia se faltar um ponto ou um trecho
+     */
     List<Posicao> encontrarPercurso(String origemId, String portaId, String destinoId) {
         Posicao origem = localizarComodo(origemId);
         Posicao porta = portasPorId.get(portaId);

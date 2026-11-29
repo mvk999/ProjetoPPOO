@@ -13,6 +13,15 @@ public final class ConfiguracaoJogo {
     private final List<Passagem> passagens;
     private final String inicio;
 
+    /**
+     * Guarda uma cópia das listas que definem a casa e registra o ponto de partida.
+     *
+     * @param grade linhas que representam a planta
+     * @param comodos cômodos na ordem do arquivo
+     * @param passagens portas na ordem do arquivo
+     * @param inicio identificador do cômodo inicial
+     * @throws NullPointerException se uma lista ou um de seus elementos for nulo
+     */
     ConfiguracaoJogo(List<String> grade, List<Comodo> comodos, List<Passagem> passagens, String inicio) {
         this.grade = List.<String>copyOf(grade);
         this.comodos = List.<Comodo>copyOf(comodos);
@@ -105,7 +114,9 @@ public final class ConfiguracaoJogo {
 
     /** Alinhamento da porta com a parede na planta. */
     public enum OrientacaoPorta {
+        /** Porta desenhada da esquerda para a direita. */
         HORIZONTAL,
+        /** Porta desenhada de cima para baixo. */
         VERTICAL
     }
 }

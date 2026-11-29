@@ -13,6 +13,7 @@ import javax.swing.SwingUtilities;
  * @author Luiz Merschmann
  */
 public final class Principal {
+    /** Restringe a criação da classe ao próprio código. A demonstração começa em {@code main}. */
     private Principal() {
     }
 
@@ -29,6 +30,11 @@ public final class Principal {
             throw new IllegalStateException("Inicie a demonstração fora da thread de eventos do Swing.");
         }
         FutureTask<Simulacao> criacao = new FutureTask<Simulacao>(new Callable<Simulacao>() {
+            /**
+             * Cria a demonstração na thread de eventos do Swing.
+             *
+             * @return demonstração com a janela aberta
+             */
             @Override
             public Simulacao call() {
                 return new Simulacao();
@@ -43,6 +49,14 @@ public final class Principal {
         }
     }
 
+    /**
+     * Mostra um percurso por vez entre cada par de cômodos distintos.
+     * Se a janela fechar, a sequência termina.
+     *
+     * @param simulacao demonstração que calcula e exibe os percursos
+     * @throws InterruptedException se a espera por um percurso for interrompida
+     * @throws ExecutionException se a execução de um percurso falhar
+     */
     private static void exibirPercursos(Simulacao simulacao) throws InterruptedException, ExecutionException {
         Map<String, Posicao> referencias = simulacao.referencias();
         for (Map.Entry<String, Posicao> origem : referencias.entrySet()) {
@@ -61,9 +75,15 @@ public final class Principal {
         System.out.println("Simulação concluída.");
     }
 
+    /**
+     * Coloca o fechamento da janela na fila de eventos, depois da tarefa que a cria.
+     *
+     * @param criacao tarefa que cria e abre a janela da demonstração
+     */
     private static void agendarFechamento(FutureTask<Simulacao> criacao) {
         // A criação já está na fila do Swing e será processada antes deste evento.
         SwingUtilities.invokeLater(new Runnable() {
+            /** Fecha a janela se a demonstração tiver sido criada com sucesso. */
             @Override
             public void run() {
                 if (criacao.state() == Future.State.SUCCESS) {

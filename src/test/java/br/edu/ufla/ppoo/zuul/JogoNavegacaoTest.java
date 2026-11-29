@@ -28,10 +28,11 @@ class JogoNavegacaoTest {
     private static final String SALA_JANTAR = "Voce esta em Sala de Jantar";
     private static final String CORREDOR = "Voce esta em Corredor";
     private static final String COZINHA = "Voce esta em Cozinha";
-    private static final String SAIDAS_TV = "Saidas: norte";
-    private static final String SAIDAS_JANTAR = "Saidas: sul leste";
-    private static final String SAIDAS_CORREDOR = "Saidas: noroeste nordeste oeste leste sudoeste sudeste";
-    private static final String SAIDAS_COZINHA = "Saidas: sul oeste";
+    private static final String SAIDAS_TV = "Saídas: norte → Sala de Jantar";
+    private static final String SAIDAS_JANTAR = "Saídas: sul → Sala de TV, leste → Corredor";
+    private static final String SAIDAS_CORREDOR = "Saídas: noroeste → Quarto 1, nordeste → Quarto 2, "
+            + "oeste → WC 1, leste → WC 2, sudoeste → Sala de Jantar, sudeste → Cozinha";
+    private static final String SAIDAS_COZINHA = "Saídas: sul → Área de Serviço, oeste → Corredor";
     private static final String SEM_PASSAGEM = "Nao ha passagem!";
     private static final String ENCERRAMENTO = "Obrigado por explorar a casa mal-assombrada. Ate mais!";
 
@@ -59,15 +60,15 @@ class JogoNavegacaoTest {
         assertEquals(List.<String>of(
                 SALA_TV, SAIDAS_TV, SALA_JANTAR, SAIDAS_JANTAR,
                 CORREDOR, SAIDAS_CORREDOR,
-                "Voce esta em Quarto 1", "Saidas: leste", CORREDOR, SAIDAS_CORREDOR,
+                "Voce esta em Quarto 1", "Saídas: leste → Corredor", CORREDOR, SAIDAS_CORREDOR,
                 "Voce encontrou uma dica: O tesouro não está no(a) Corredor.",
                 "Pista extra: o tesouro está na metade esquerda da planta.",
-                "Voce esta em Quarto 2", "Saidas: oeste", CORREDOR, SAIDAS_CORREDOR,
-                "Voce esta em WC 1", "Saidas: leste", CORREDOR, SAIDAS_CORREDOR,
-                "Voce esta em WC 2", "Saidas: oeste", CORREDOR, SAIDAS_CORREDOR,
+                "Voce esta em Quarto 2", "Saídas: oeste → Corredor", CORREDOR, SAIDAS_CORREDOR,
+                "Voce esta em WC 1", "Saídas: leste → Corredor", CORREDOR, SAIDAS_CORREDOR,
+                "Voce esta em WC 2", "Saídas: oeste → Corredor", CORREDOR, SAIDAS_CORREDOR,
                 COZINHA, SAIDAS_COZINHA,
                 "Voce encontrou uma dica: O tesouro não está no(a) Cozinha.",
-                "Voce esta em Área de Serviço", "Saidas: norte",
+                "Voce esta em Área de Serviço", "Saídas: norte → Cozinha",
                 COZINHA, SAIDAS_COZINHA, CORREDOR, SAIDAS_CORREDOR,
                 SALA_JANTAR, SAIDAS_JANTAR, SALA_TV, SAIDAS_TV, ENCERRAMENTO), eventos);
         List<String> contadores = consultarContadores();
@@ -77,18 +78,29 @@ class JogoNavegacaoTest {
 
     @ParameterizedTest
     @CsvSource({
-        "Corredor, esquerda, Sala de Jantar, WC 2, Cozinha, Quarto 2",
-        "Cozinha, direita, WC 2, Sala de Jantar, Quarto 2, WC 1"
+        "Corredor, na região central, Sala de Jantar, WC 2, Cozinha, Quarto 2",
+        "Cozinha, na metade direita, WC 2, Sala de Jantar, Quarto 2, WC 1",
+        "Sala de TV, na metade esquerda, Sala de Jantar, WC 2, Cozinha, Quarto 2"
     })
-    void revelaPistaRegionalApenasNaPrimeiraDicaEncontrada(String tesouro, String lado,
+    void revelaPistaRegionalApenasNaPrimeiraDicaEncontrada(String tesouro, String regiao,
             String comodoDica1, String comodoDica2, String descartado1, String descartado2) {
         ConfiguracaoGabarito gabarito = new ConfiguracaoGabarito(tesouro, comodoDica1, comodoDica2,
                 descartado1, descartado2, "Quarto 1", 1, 30);
-        String primeiroDescartado = comodoDica1.equals("Sala de Jantar") ? descartado1 : descartado2;
-        String segundoDescartado = comodoDica1.equals("WC 2") ? descartado1 : descartado2;
+        String primeiroDescartado;
+        if (comodoDica1.equals("Sala de Jantar")) {
+            primeiroDescartado = descartado1;
+        } else {
+            primeiroDescartado = descartado2;
+        }
+        String segundoDescartado;
+        if (comodoDica1.equals("WC 2")) {
+            segundoDescartado = descartado1;
+        } else {
+            segundoDescartado = descartado2;
+        }
         String primeiraDica = "O tesouro não está no(a) " + primeiroDescartado + ".";
         String segundaDica = "O tesouro não está no(a) " + segundoDescartado + ".";
-        String pistaRegional = "Pista extra: o tesouro está na metade " + lado + " da planta.";
+        String pistaRegional = "Pista extra: o tesouro está " + regiao + " da planta.";
         Analisador analisador = new Analisador();
 
         try (PrintStream saida = new PrintStream(mensagens, true, StandardCharsets.UTF_8)) {
@@ -134,7 +146,10 @@ class JogoNavegacaoTest {
             @Override
             public int nextInt(int limite) {
                 // Emperra só a primeira porta (TV–Jantar) no sorteio após a ida.
-                return sorteios++ == PORTAS_DA_CASA ? 0 : 1;
+                if (sorteios++ == PORTAS_DA_CASA) {
+                    return 0;
+                }
+                return 1;
             }
         };
 
@@ -223,8 +238,13 @@ class JogoNavegacaoTest {
         assertEquals(0, diagnosticos.size());
         List<String> eventos = new ArrayList<String>();
         for (String linha : mensagens.toString(StandardCharsets.UTF_8).lines().toList()) {
-            String mensagem = linha.startsWith("> ") ? linha.substring(2) : linha;
-            if (mensagem.startsWith("Voce esta ") || mensagem.startsWith("Saidas: ")
+            String mensagem;
+            if (linha.startsWith("> ")) {
+                mensagem = linha.substring(2);
+            } else {
+                mensagem = linha;
+            }
+            if (mensagem.startsWith("Voce esta ") || mensagem.startsWith("Saídas: ")
                     || mensagem.startsWith("Voce encontrou uma dica:")
                     || mensagem.startsWith("Pista extra:")
                     || mensagem.equals("Ir pra onde?") || mensagem.equals(SEM_PASSAGEM)

@@ -14,6 +14,7 @@ import br.edu.ufla.ppoo.cenario.ConfiguracaoJogo;
  * Ponto de entrada da versão textual do World of Zuul.
  */
 public final class Programa {
+    /** Reserva a classe para o ponto de entrada da versão de terminal. */
     private Programa() {
     }
 
@@ -40,10 +41,30 @@ public final class Programa {
         executar(entrada, saida, erros, Path.of("gabarito.txt"));
     }
 
+    /**
+     * Executa a partida na casa padrão usando o caminho indicado para o gabarito.
+     *
+     * @param entrada origem das linhas de comando
+     * @param saida destino das mensagens da partida
+     * @param erros destino dos avisos de falha
+     * @param arquivoGabarito arquivo que recebe os dados sorteados
+     * @throws NullPointerException se algum fluxo ou o caminho do gabarito for nulo
+     */
     static void executar(BufferedReader entrada, PrintStream saida, PrintStream erros, Path arquivoGabarito) {
         executar(entrada, saida, erros, arquivoGabarito, null);
     }
 
+    /**
+     * Carrega a casa indicada e prepara a partida. Se a leitura falhar,
+     * informa a causa e encerra antes de aceitar comandos.
+     *
+     * @param entrada origem das linhas de comando
+     * @param saida destino das mensagens da partida
+     * @param erros destino dos avisos de falha
+     * @param arquivoGabarito arquivo que recebe os dados sorteados
+     * @param arquivoCasa caminho do cenário, ou {@code null} para usar a casa padrão
+     * @throws NullPointerException se algum fluxo ou o caminho do gabarito for nulo
+     */
     static void executar(BufferedReader entrada, PrintStream saida, PrintStream erros,
                          Path arquivoGabarito, Path arquivoCasa) {
         Objects.requireNonNull(entrada, "A entrada é obrigatória.");
@@ -51,10 +72,15 @@ public final class Programa {
         Objects.requireNonNull(erros, "A saída de erros é obrigatória.");
         CarregadorConfiguracao carregador = new CarregadorConfiguracao();
         ConfiguracaoJogo casa;
+        String origem = "casa.txt";
         try {
-            casa = arquivoCasa == null ? carregador.carregarPadrao() : carregador.carregar(arquivoCasa.toString());
+            if (arquivoCasa == null) {
+                casa = carregador.carregarPadrao();
+            } else {
+                origem = arquivoCasa.toString();
+                casa = carregador.carregar(origem);
+            }
         } catch (IOException erro) {
-            String origem = arquivoCasa == null ? "casa.txt" : arquivoCasa.toString();
             erros.println("Não foi possível carregar o cenário de " + origem + ": " + erro.getMessage());
             erros.flush();
             return;
@@ -62,6 +88,16 @@ public final class Programa {
         executarPartida(entrada, saida, erros, arquivoGabarito, new Jogo(saida, casa));
     }
 
+    /**
+     * Grava o gabarito antes de iniciar a partida. Depois lê os comandos
+     * e mostra a despedida ao encerrar a sessão.
+     *
+     * @param entrada origem das linhas de comando
+     * @param saida destino das mensagens do terminal
+     * @param erros destino dos avisos de falha
+     * @param arquivoGabarito arquivo que recebe os dados iniciais da partida
+     * @param jogo partida preparada para receber os comandos
+     */
     static void executarPartida(BufferedReader entrada, PrintStream saida, PrintStream erros,
                                 Path arquivoGabarito, Jogo jogo) {
         try {
@@ -85,6 +121,16 @@ public final class Programa {
         saida.flush();
     }
 
+    /**
+     * Lê e interpreta um comando por vez até a partida ou a entrada terminar.
+     * Mostra a ajuda no terminal e encaminha os outros comandos ao jogo.
+     *
+     * @param entrada origem das linhas de comando
+     * @param analisador objeto que interpreta as linhas digitadas
+     * @param jogo partida que executa os comandos
+     * @param saida destino do prompt e da ajuda
+     * @throws IOException se ocorrer um erro na leitura de um comando
+     */
     private static void executarComandos(BufferedReader entrada, Analisador analisador, Jogo jogo, PrintStream saida)
             throws IOException {
         while (true) {
@@ -109,6 +155,12 @@ public final class Programa {
         }
     }
 
+    /**
+     * Mostra o objetivo do jogo e os comandos aceitos no terminal.
+     *
+     * @param saida destino da mensagem de ajuda
+     * @param palavrasAceitas texto com os comandos reconhecidos
+     */
     private static void imprimirAjuda(PrintStream saida, String palavrasAceitas) {
         saida.println("Você está em uma casa abandonada e mal-assombrada.");
         saida.println("Explore os ambientes em busca do tesouro.");

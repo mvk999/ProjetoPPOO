@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.StringJoiner;
 
 /**
  * Representa um local do cenário e mantém suas conexões de saída.
@@ -172,6 +173,12 @@ public class Ambiente {
         return porta.outroLado(this);
     }
 
+    /**
+     * Consulta a porta cadastrada para uma direção neste ambiente.
+     *
+     * @param direcao direção que o jogador informou
+     * @return porta cadastrada ou {@code null} se não houver saída nessa direção
+     */
     Porta consultarPortaNaDirecao(String direcao) {
         return saidas.get(direcao);
     }
@@ -183,6 +190,28 @@ public class Ambiente {
      */
     public List<String> listarSaidas() {
         return List.<String>copyOf(saidas.keySet());
+    }
+
+    /**
+     * Descreve as saídas na ordem em que foram cadastradas.
+     * <p>
+     * O laço {@code for} percorre as direções retornadas por {@link #listarSaidas()}.
+     * Para cada direção, {@link #consultarSaida(String)} busca a porta associada
+     * no mapa de saídas e retorna o ambiente do outro lado. O {@link StringJoiner}
+     * reúne descrições como {@code norte → Sala de Jantar}, separadas por vírgula
+     * e espaço.
+     *
+     * @return pares de direção e nome do destino separados por vírgula,
+     *         ou {@code "nenhuma"} se o ambiente não tiver saídas
+     */
+    String descreverSaidas() {
+        StringJoiner descricao = new StringJoiner(", ");
+        descricao.setEmptyValue("nenhuma");
+        for (String direcao : listarSaidas()) {
+            Ambiente destino = consultarSaida(direcao);
+            descricao.add(direcao + " → " + destino.getNome());
+        }
+        return descricao.toString();
     }
 
     /**

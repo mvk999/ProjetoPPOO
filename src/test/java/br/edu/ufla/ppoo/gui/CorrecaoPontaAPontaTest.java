@@ -114,7 +114,7 @@ class CorrecaoPontaAPontaTest {
                     "Digite 'ajuda' se voce precisar de ajuda.",
                     "",
                     "Voce esta em Sala de TV",
-                    "Saidas: norte",
+                    "Saídas: norte → Sala de Jantar",
                     "> Você está em uma casa abandonada e mal-assombrada.",
                     "Explore os ambientes em busca do tesouro.",
                     "",

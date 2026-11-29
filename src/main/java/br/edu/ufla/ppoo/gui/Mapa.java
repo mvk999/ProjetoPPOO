@@ -69,6 +69,12 @@ public final class Mapa {
         }
     }
 
+    /**
+     * Confere se a posição pertence à grade.
+     *
+     * @param posicao posição a conferir
+     * @throws IllegalArgumentException se a posição estiver fora do mapa
+     */
     private void validarPosicao(Posicao posicao) {
         if (!estaDentro(posicao.getX(), posicao.getY())) {
             throw new IllegalArgumentException("Posição fora do mapa: " + posicao);

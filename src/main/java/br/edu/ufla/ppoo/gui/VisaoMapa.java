@@ -58,6 +58,11 @@ final class VisaoMapa extends JPanel {
         repaint();
     }
 
+    /**
+     * Centraliza a planta no painel e desenha o personagem na posição atual.
+     *
+     * @param graficos superfície de desenho entregue pelo Swing
+     */
     @Override
     protected void paintComponent(Graphics graficos) {
         super.paintComponent(graficos);
@@ -84,6 +89,13 @@ final class VisaoMapa extends JPanel {
         }
     }
 
+    /**
+     * Desenha a parte fixa do mapa com a grade, as paredes, as portas e os letreiros.
+     *
+     * @param mapa posições dos elementos da planta
+     * @param tijolo imagem usada nas células com parede
+     * @return imagem de fundo reutilizada a cada quadro
+     */
     private static BufferedImage desenharMapa(Mapa mapa, BufferedImage tijolo) {
         int largura = Math.multiplyExact(mapa.getLargura(), TAMANHO_CELULA);
         int altura = Math.multiplyExact(mapa.getAltura(), TAMANHO_CELULA);
@@ -116,6 +128,14 @@ final class VisaoMapa extends JPanel {
         return fundo;
     }
 
+    /**
+     * Desenha cada porta na orientação indicada pelo mapa. Se uma porta vertical
+     * ocupa a mesma célula que um letreiro, desenha a porta na lateral.
+     *
+     * @param quadro superfície em que as portas serão desenhadas
+     * @param mapa posições e orientações das portas da planta
+     * @param imagem imagem usada para representar as portas
+     */
     private static void desenharPortas(Graphics2D quadro, Mapa mapa, BufferedImage imagem) {
         for (Map.Entry<Posicao, OrientacaoPorta> porta : mapa.getPortas().entrySet()) {
             Posicao posicao = porta.getKey();
@@ -126,8 +146,12 @@ final class VisaoMapa extends JPanel {
                         y + (TAMANHO_CELULA - ESPESSURA_PORTA) / 2, COMPRIMENTO_PORTA, ESPESSURA_PORTA, null);
             } else {
                 // Encosta a porta na lateral quando há uma letra na mesma célula.
-                int deslocamentoX = mapa.getLetreiros().containsKey(posicao)
-                        ? TAMANHO_CELULA - ESPESSURA_PORTA : (TAMANHO_CELULA - ESPESSURA_PORTA) / 2;
+                int deslocamentoX;
+                if (mapa.getLetreiros().containsKey(posicao)) {
+                    deslocamentoX = TAMANHO_CELULA - ESPESSURA_PORTA;
+                } else {
+                    deslocamentoX = (TAMANHO_CELULA - ESPESSURA_PORTA) / 2;
+                }
                 Graphics2D portaVertical = (Graphics2D) quadro.create();
                 try {
                     portaVertical.translate(x + deslocamentoX + ESPESSURA_PORTA,
@@ -141,11 +165,25 @@ final class VisaoMapa extends JPanel {
         }
     }
 
+    /**
+     * Ajusta uma imagem ao interior de uma célula da grade.
+     *
+     * @param quadro superfície em que a imagem será desenhada
+     * @param imagem imagem a desenhar
+     * @param posicao posição da célula
+     */
     private static void desenharNaCelula(Graphics2D quadro, BufferedImage imagem, Posicao posicao) {
         quadro.drawImage(imagem, posicao.getX() * TAMANHO_CELULA + 1, posicao.getY() * TAMANHO_CELULA + 1,
                 TAMANHO_CELULA - 1, TAMANHO_CELULA - 1, null);
     }
 
+    /**
+     * Escreve o texto no espaço de uma célula.
+     *
+     * @param quadro superfície em que o texto será desenhado
+     * @param posicao célula que contém o letreiro
+     * @param texto conteúdo a desenhar
+     */
     private static void desenharLetreiro(Graphics2D quadro, Posicao posicao, String texto) {
         Graphics celula = quadro.create(posicao.getX() * TAMANHO_CELULA + 1,
                 posicao.getY() * TAMANHO_CELULA + 1, TAMANHO_CELULA - 1, TAMANHO_CELULA - 1);
@@ -156,6 +194,14 @@ final class VisaoMapa extends JPanel {
         }
     }
 
+    /**
+     * Carrega uma imagem usada no desenho a partir dos recursos do projeto.
+     *
+     * @param caminho localização do recurso no classpath
+     * @return imagem pronta para uso
+     * @throws IllegalStateException se o recurso não existir ou o formato for inválido
+     * @throws UncheckedIOException se ocorrer um erro ao ler a imagem
+     */
     private static BufferedImage carregarImagem(String caminho) {
         URL recurso = VisaoMapa.class.getResource(caminho);
         if (recurso == null) {

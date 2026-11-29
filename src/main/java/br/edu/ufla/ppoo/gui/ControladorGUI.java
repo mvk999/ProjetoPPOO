@@ -13,6 +13,10 @@ import br.edu.ufla.ppoo.zuul.EstadoPartida;
 import br.edu.ufla.ppoo.zuul.Jogo;
 import br.edu.ufla.ppoo.zuul.ResultadoAcao;
 
+/**
+ * Liga a janela ao jogo. Envia os comandos digitados para as regras da partida
+ * e mostra as mensagens, os contadores e os movimentos do jogador.
+ */
 public class ControladorGUI {
 
     private final JanelaSimulacao janela;
@@ -34,10 +38,23 @@ public class ControladorGUI {
         this(janela, new Jogo());
     }
 
+    /**
+     * Prepara o controlador usando a planta da partida para montar o cenário gráfico.
+     *
+     * @param janela janela que apresenta a partida
+     * @param jogo partida que recebe os comandos
+     */
     ControladorGUI(JanelaSimulacao janela, Jogo jogo) {
         this(janela, jogo, new CenarioGrafico(jogo.consultarCasa()));
     }
 
+    /**
+     * Prepara a interpretação dos comandos e liga a animação à janela.
+     *
+     * @param janela janela que apresenta a partida
+     * @param jogo partida que recebe os comandos
+     * @param cenario cenário gráfico usado para localizar cômodos e portas
+     */
     ControladorGUI(JanelaSimulacao janela, Jogo jogo, CenarioGrafico cenario) {
         this.janela = janela;
         this.jogo = jogo;
@@ -49,6 +66,11 @@ public class ControladorGUI {
 
         Consumer<Posicao> exibidor = new Consumer<Posicao>() {
 
+            /**
+             * Mostra na janela a posição do quadro que acabou de chegar.
+             *
+             * @param posicao célula em que o personagem será desenhado
+             */
             @Override
             public void accept(Posicao posicao) {
                 ControladorGUI.this.janela.exibirPosicao(posicao);
@@ -60,6 +82,11 @@ public class ControladorGUI {
 
         this.animacao.registrarOuvinteFim(new ActionListener() {
 
+            /**
+             * Habilita o campo ao fim do movimento. Se a partida acabou, libera o botão de reinício.
+             *
+             * @param evento aviso de fim da animação
+             */
             @Override
             public void actionPerformed(ActionEvent evento) {
 
@@ -74,6 +101,7 @@ public class ControladorGUI {
         });
     }
 
+    /** Inicia a partida, mostra os dados iniciais e desenha o jogador no primeiro cômodo. */
     public void iniciarJogo() {
 
         ResultadoAcao resultado = jogo.iniciar();
@@ -88,6 +116,13 @@ public class ControladorGUI {
         }
     }
 
+    /**
+     * Interpreta o comando digitado e apresenta o resultado na janela.
+     * O comando de reinício é tratado quando a partida já terminou e a animação acabou.
+     * Os demais comandos só são executados durante a partida, entre as animações.
+     *
+     * @param texto comando digitado pelo jogador, como {@code ir norte}
+     */
     public void processarComando(String texto) {
         if (texto == null || texto.trim().isEmpty()) {
             return;
@@ -131,6 +166,11 @@ public class ControladorGUI {
         verificarEncerramento(resultado.estado());
     }
 
+    /**
+     * Acrescenta ao histórico as mensagens da ação na ordem em que foram geradas.
+     *
+     * @param resultado informações produzidas pela ação
+     */
     private void apresentarMensagens(ResultadoAcao resultado) {
 
         for (String mensagem : resultado.mensagens()) {
@@ -138,6 +178,11 @@ public class ControladorGUI {
         }
     }
 
+    /**
+     * Atualiza as tentativas, a durabilidade da chave e o painel de dicas.
+     *
+     * @param resultado informações atuais da partida
+     */
     private void atualizarInformacoes(ResultadoAcao resultado) {
 
         janela.atualizarTentativas(
@@ -188,6 +233,11 @@ public class ControladorGUI {
         iniciarJogo();
     }
 
+    /**
+     * Mostra o resultado da partida e libera o reinício assim que terminar a animação.
+     *
+     * @param estado estado atual da partida
+     */
     private void verificarEncerramento(EstadoPartida estado) {
 
         if (estado == EstadoPartida.VITORIA
@@ -204,6 +254,12 @@ public class ControladorGUI {
         }
     }
 
+    /**
+     * Busca o caminho pela porta usada e anima o personagem até o destino.
+     * Se não houver caminho, informa o problema no histórico.
+     *
+     * @param resultado ação que mudou o jogador de cômodo
+     */
     private void movimentarPersonagem(ResultadoAcao resultado) {
 
         List<Posicao> caminho =

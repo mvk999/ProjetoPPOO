@@ -44,7 +44,10 @@ class ProgramaPontaAPontaTest {
             @Override
             public int nextInt(int limite) {
                 // Emperra somente no sorteio entre a primeira ida e o uso da chave.
-                return chamadas++ / PORTAS_DA_CASA == 1 ? 0 : 1;
+                if (chamadas++ / PORTAS_DA_CASA == 1) {
+                    return 0;
+                }
+                return 1;
             }
         };
         Jogo jogo = new Jogo(saida, sorteio, gabarito);
@@ -152,6 +155,7 @@ class ProgramaPontaAPontaTest {
                 .replaceAll(";[0-9]+;[0-9]+;(HORIZONTAL|VERTICAL)", "")
                 .replace("porta-tv-jantar;sala-tv;norte;sala-jantar;sul",
                         "porta-tv-jantar;sala-tv;norte;sala-jantar;retorno")
+                .replace("sala-tv;Sala de TV;", "sala-tv;Sala de Televisão;")
                 .replace("[inicio]\nsala-tv", "[inicio]\nsala-jantar");
         Path casa = diretorio.resolve("casa.txt");
         Files.writeString(casa, planta, StandardCharsets.UTF_8);
@@ -161,7 +165,8 @@ class ProgramaPontaAPontaTest {
             assertEquals("cavar", entrada.readLine());
         }
         assertTrue(mensagens.texto().contains("Voce esta em Sala de Jantar"));
-        assertTrue(mensagens.texto().contains("Saidas: retorno leste"));
+        assertTrue(mensagens.texto().lines().toList()
+                .contains("Saídas: retorno → Sala de Televisão, leste → Corredor"));
         assertEquals(8, Files.readAllLines(gabarito, StandardCharsets.UTF_8).size());
         assertEquals("", diagnosticos.texto());
     }
@@ -191,7 +196,10 @@ class ProgramaPontaAPontaTest {
         Random sorteio = new Random() {
             @Override
             public int nextInt(int limite) {
-                return emperrada ? 0 : 1;
+                if (emperrada) {
+                    return 0;
+                }
+                return 1;
             }
         };
         Jogo jogo = new Jogo(saida, sorteio, gabarito);

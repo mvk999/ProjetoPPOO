@@ -56,7 +56,12 @@ public final class Analisador {
         String linha = Objects.requireNonNull(texto, "O texto do comando é obrigatório.").strip();
         String[] partes = SEPARADOR.split(linha, 2);
         String palavra = vocabulario.get(partes[0]);
-        String argumento = partes.length == 2 ? partes[1] : null;
+        String argumento;
+        if (partes.length == 2) {
+            argumento = partes[1];
+        } else {
+            argumento = null;
+        }
         return new Comando(palavra, argumento);
     }
 

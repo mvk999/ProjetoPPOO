@@ -73,6 +73,13 @@ public final class CarregadorConfiguracao {
         }
     }
 
+    /**
+     * Lê as seções do arquivo, valida a planta e monta a configuração da casa.
+     *
+     * @param leitor origem das linhas do arquivo
+     * @return configuração pronta para criar uma partida
+     * @throws IOException se a leitura falhar ou os dados da casa forem inválidos
+     */
     private static ConfiguracaoJogo carregar(BufferedReader leitor) throws IOException {
         Map<String, List<String>> secoes = lerSecoes(leitor);
         List<String> grade = secoes.get("[mapa]");
@@ -95,6 +102,14 @@ public final class CarregadorConfiguracao {
         return new ConfiguracaoJogo(grade, comodos, passagens, comodoInicial);
     }
 
+    /**
+     * Separa as linhas do arquivo por seção, ignorando linhas em branco.
+     * Na seção do mapa, guarda cada linha como ela foi lida para preservar a grade.
+     *
+     * @param leitor origem das linhas do arquivo
+     * @return linhas agrupadas pelo nome da seção
+     * @throws IOException se a leitura falhar ou houver seções inválidas, repetidas ou faltando
+     */
     private static Map<String, List<String>> lerSecoes(BufferedReader leitor) throws IOException {
         Map<String, List<String>> secoes = new HashMap<String, List<String>>();
         List<String> registros = null;
@@ -113,8 +128,10 @@ public final class CarregadorConfiguracao {
                 }
             } else if (registros == null || (texto.startsWith("[") && texto.endsWith("]"))) {
                 throw new IOException("Seção inválida na linha " + numeroLinha + ": " + texto);
+            } else if (registros == secoes.get("[mapa]")) {
+                registros.add(linha);
             } else {
-                registros.add(registros == secoes.get("[mapa]") ? linha : texto);
+                registros.add(texto);
             }
         }
         for (String secao : SECOES) {
@@ -125,6 +142,14 @@ public final class CarregadorConfiguracao {
         return secoes;
     }
 
+    /**
+     * Lê o identificador, o nome e a posição de cada cômodo na planta.
+     *
+     * @param grade linhas do mapa usadas para conferir as posições
+     * @param registros linhas da seção de ambientes
+     * @return cômodos por identificador, na ordem do arquivo
+     * @throws IOException se algum registro for inválido ou houver menos de cinco cômodos
+     */
     private static Map<String, Comodo> lerComodos(List<String> grade, List<String> registros) throws IOException {
         Map<String, Comodo> comodosPorId = new LinkedHashMap<String, Comodo>();
         Set<String> nomes = new HashSet<String>();
@@ -155,6 +180,14 @@ public final class CarregadorConfiguracao {
         return comodosPorId;
     }
 
+    /**
+     * Lê as portas e as direções usadas para atravessá-las a partir de cada lado.
+     *
+     * @param registros linhas da seção de portas
+     * @param comodos identificadores dos cômodos cadastrados
+     * @return portas na ordem em que aparecem no arquivo
+     * @throws IOException se alguma porta for inválida ou repetir um identificador ou uma saída
+     */
     private static List<Passagem> lerPassagens(List<String> registros, Set<String> comodos) throws IOException {
         List<Passagem> passagens = new ArrayList<Passagem>();
         Set<String> ids = new HashSet<String>();
@@ -176,6 +209,13 @@ public final class CarregadorConfiguracao {
         return passagens;
     }
 
+    /**
+     * Lê as coordenadas e a orientação da porta quando esses campos estão no registro.
+     *
+     * @param campos campos do registro da porta na ordem do arquivo
+     * @return localização da porta, ou vazio no formato de cinco campos
+     * @throws IOException se as coordenadas não forem inteiras ou a orientação for inválida
+     */
     private static Optional<LocalizacaoPorta> lerLocalizacaoPorta(String[] campos) throws IOException {
         if (campos.length == 5) {
             return Optional.<LocalizacaoPorta>empty();
@@ -191,6 +231,17 @@ public final class CarregadorConfiguracao {
         }
     }
 
+    /**
+     * Confere as portas com coordenadas na planta. Cada porta precisa estar em uma célula
+     * livre e exclusiva, com piso dos dois lados. Os dois cômodos ligados devem conseguir
+     * alcançar essa célula na grade.
+     *
+     * @param grade linhas do mapa
+     * @param comodos cômodos por identificador
+     * @param passagens portas declaradas no arquivo
+     * @throws IOException se alguma porta ficar fora da planta, sobre uma parede, na
+     *         mesma célula de outra porta ou sem acesso pelo piso conforme a orientação
+     */
     private static void validarPortasNaGrade(List<String> grade, Map<String, Comodo> comodos,
                                             List<Passagem> passagens) throws IOException {
         int[][] regioes = identificarRegioes(grade);
@@ -210,8 +261,15 @@ public final class CarregadorConfiguracao {
                 throw new IOException(identificacao + " ocupa a mesma posição de outra porta.");
             }
 
-            int dx = localizacao.orientacao() == OrientacaoPorta.VERTICAL ? 1 : 0;
-            int dy = 1 - dx;
+            int dx;
+            int dy;
+            if (localizacao.orientacao() == OrientacaoPorta.VERTICAL) {
+                dx = 1;
+                dy = 0;
+            } else {
+                dx = 0;
+                dy = 1;
+            }
             if (!temPiso(grade, coluna - dx, linha - dy) || !temPiso(grade, coluna + dx, linha + dy)) {
                 throw new IOException(identificacao + " precisa de piso dos dois lados na orientação indicada.");
             }
@@ -226,6 +284,13 @@ public final class CarregadorConfiguracao {
         }
     }
 
+    /**
+     * Agrupa as células livres que podem ser alcançadas umas pelas outras.
+     * A busca usa vizinhos de cima, de baixo e dos lados.
+     *
+     * @param grade linhas do mapa
+     * @return matriz por linha e coluna com o número da região, ou zero nas paredes
+     */
     private static int[][] identificarRegioes(List<String> grade) {
         int largura = grade.getFirst().length();
         int[][] regioes = new int[grade.size()][largura];
@@ -254,11 +319,30 @@ public final class CarregadorConfiguracao {
         return regioes;
     }
 
+    /**
+     * Verifica se a célula fica dentro da planta e permite passagem.
+     *
+     * @param grade linhas do mapa
+     * @param coluna posição horizontal a partir de zero
+     * @param linha posição vertical a partir de zero
+     * @return {@code true} para uma célula dentro da planta e sem parede
+     */
     private static boolean temPiso(List<String> grade, int coluna, int linha) {
         return linha >= 0 && linha < grade.size() && coluna >= 0 && coluna < grade.getFirst().length()
                 && grade.get(linha).charAt(coluna) != '#';
     }
 
+    /**
+     * Registra a direção de saída de uma porta se o ambiente existir e a direção
+     * ainda estiver livre nesse ambiente.
+     *
+     * @param ambiente identificador do ambiente de origem
+     * @param direcao direção usada no comando do jogador
+     * @param porta identificador da porta usado nas mensagens de erro
+     * @param comodos identificadores dos cômodos cadastrados
+     * @param saidas pares de ambiente e direção já cadastrados
+     * @throws IOException se o ambiente for desconhecido ou a direção já estiver cadastrada
+     */
     private static void validarSaida(String ambiente, String direcao, String porta,
                                      Set<String> comodos, Set<List<String>> saidas) throws IOException {
         if (!comodos.contains(ambiente)) {
@@ -269,6 +353,15 @@ public final class CarregadorConfiguracao {
         }
     }
 
+    /**
+     * Percorre as ligações entre os cômodos a partir do início para ver se todos
+     * podem ser alcançados pelas portas declaradas.
+     *
+     * @param comodos cômodos da casa
+     * @param passagens portas que ligam os cômodos
+     * @param inicio identificador do primeiro cômodo
+     * @throws IOException se algum cômodo não puder ser alcançado
+     */
     private static void validarAlcanceDosComodos(List<Comodo> comodos, List<Passagem> passagens,
                                                 String inicio) throws IOException {
         Map<String, List<String>> vizinhosPorComodo = new HashMap<String, List<String>>();
@@ -300,6 +393,15 @@ public final class CarregadorConfiguracao {
         }
     }
 
+    /**
+     * Separa os campos pelos pontos e vírgulas e remove os espaços nas pontas.
+     *
+     * @param registro linha que contém os campos
+     * @param secao nome da seção usado nas mensagens de erro
+     * @param quantidades números de campos aceitos para o registro
+     * @return campos preenchidos na ordem do arquivo
+     * @throws IOException se a quantidade de campos for inválida ou algum campo ficar vazio
+     */
     private static String[] separar(String registro, String secao, int... quantidades) throws IOException {
         String[] campos = registro.split(";", -1);
         boolean quantidadeValida = false;

@@ -18,6 +18,7 @@ class AmbienteTest {
 
         assertEquals("Entrada", entrada.getDescricao());
         assertTrue(entrada.listarSaidas().isEmpty());
+        assertEquals("nenhuma", entrada.descreverSaidas());
         assertNull(entrada.consultarSaida("norte"));
         assertNull(entrada.consultarPorta("sala"));
     }

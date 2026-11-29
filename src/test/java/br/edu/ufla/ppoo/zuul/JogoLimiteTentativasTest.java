@@ -64,7 +64,13 @@ class JogoLimiteTentativasTest {
         Jogo jogo = iniciarJogo(new SorteioPortas(false));
 
         for (int tentativa = 1; tentativa < TENTATIVAS_INICIAIS; tentativa++) {
-            assertFalse(processar(jogo, tentativa % 2 == 1 ? "ir norte" : "ir sul"));
+            String comando;
+            if (tentativa % 2 == 1) {
+                comando = "ir norte";
+            } else {
+                comando = "ir sul";
+            }
+            assertFalse(processar(jogo, comando));
         }
         mensagens.reset();
 
@@ -184,7 +190,10 @@ class JogoLimiteTentativasTest {
         @Override
         public int nextInt(int limite) {
             chamadas++;
-            return emperrar ? 0 : 1;
+            if (emperrar) {
+                return 0;
+            }
+            return 1;
         }
     }
 }

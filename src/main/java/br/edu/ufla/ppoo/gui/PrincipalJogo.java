@@ -12,6 +12,10 @@ import br.edu.ufla.ppoo.zuul.Jogo;
 /** Ponto de entrada da partida gráfica. */
 public class PrincipalJogo {
 
+    /** Cria uma instância da classe. A partida gráfica começa em {@code main}. */
+    public PrincipalJogo() {
+    }
+
     /**
      * Grava o gabarito do novo sorteio e abre a janela da partida.
      *
@@ -21,6 +25,7 @@ public class PrincipalJogo {
 
         SwingUtilities.invokeLater(new Runnable() {
 
+            /** Carrega a casa, prepara a partida e grava o gabarito antes de abrir a janela. */
             @Override
             public void run() {
                 Jogo jogo;

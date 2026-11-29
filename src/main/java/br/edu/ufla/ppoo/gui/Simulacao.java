@@ -37,12 +37,23 @@ public final class Simulacao {
         busca = new HeuristicaAEstrela(mapa);
         janelaSimulacao = new JanelaSimulacao(mapa);
         animacao = new AnimacaoMapa(new Consumer<Posicao>() {
+            /**
+             * Mostra a posição atual da animação na janela.
+             *
+             * @param posicao célula que o personagem ocupa neste quadro
+             */
             @Override
             public void accept(Posicao posicao) {
                 janelaSimulacao.exibirPosicao(posicao);
             }
         });
         janelaSimulacao.addWindowListener(new WindowAdapter() {
+            /**
+             * Interrompe a animação ao fechar a janela e informa o resultado
+             * a quem estiver esperando pelo percurso.
+             *
+             * @param evento fechamento da janela da demonstração
+             */
             @Override
             public void windowClosed(WindowEvent evento) {
                 animacao.cancelar();
@@ -54,6 +65,7 @@ public final class Simulacao {
         janelaSimulacao.setVisible(true);
     }
 
+    /** {@return posições dos cômodos por nome para escolher os trajetos da demonstração} */
     Map<String, Posicao> referencias() {
         return cenario.referencias();
     }
@@ -73,6 +85,7 @@ public final class Simulacao {
         List<Posicao> caminho = busca.encontrarCaminho(origem, destino);
         CompletableFuture<Boolean> conclusao = new CompletableFuture<Boolean>();
         SwingUtilities.invokeLater(new Runnable() {
+            /** Inicia a exibição do caminho na thread de eventos do Swing. */
             @Override
             public void run() {
                 iniciarPercurso(caminho, conclusao);
@@ -88,6 +101,13 @@ public final class Simulacao {
         janelaSimulacao.dispose();
     }
 
+    /**
+     * Inicia a animação se a janela estiver aberta e livre. Se o caminho estiver
+     * vazio, informa que a busca falhou e conclui o pedido sem animar.
+     *
+     * @param caminho posições que serão exibidas em sequência
+     * @param conclusao resultado a completar após tratar o pedido
+     */
     private void iniciarPercurso(List<Posicao> caminho, CompletableFuture<Boolean> conclusao) {
         if (!janelaSimulacao.isDisplayable()) {
             conclusao.complete(false);
@@ -103,8 +123,18 @@ public final class Simulacao {
             return;
         }
         percursoEmAndamento = conclusao;
-        String mensagem = caminho.size() == 1 ? "O jogador já está no destino." : "Movimentação concluída.";
+        String mensagem;
+        if (caminho.size() == 1) {
+            mensagem = "O jogador já está no destino.";
+        } else {
+            mensagem = "Movimentação concluída.";
+        }
         animacao.registrarOuvinteFim(new ActionListener() {
+            /**
+             * Mostra a mensagem de conclusão e encerra o pedido de movimento.
+             *
+             * @param evento aviso de fim da animação
+             */
             @Override
             public void actionPerformed(ActionEvent evento) {
                 System.out.println(mensagem);
@@ -114,6 +144,11 @@ public final class Simulacao {
         animacao.animar(caminho);
     }
 
+    /**
+     * Libera a simulação para o próximo percurso e completa o pedido atual.
+     *
+     * @param janelaAberta {@code true} se o percurso terminou com a janela aberta
+     */
     private void concluirPercurso(boolean janelaAberta) {
         CompletableFuture<Boolean> conclusao = percursoEmAndamento;
         percursoEmAndamento = null;

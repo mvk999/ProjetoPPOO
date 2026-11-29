@@ -26,18 +26,26 @@ public final class JanelaSimulacao extends JFrame {
     private static final long serialVersionUID = 1L;
     private static final String CHAVE_NAO_ENCONTRADA = "--";
 
+    /** Controlador que recebe os comandos digitados. */
     private ControladorGUI controlador;
 
     /** Painel que apresenta o mapa e a posição do personagem. */
     private final VisaoMapa visaoMapa;
 
     /* Rótulos da GUI */
+    /** Rótulo que identifica o contador de tentativas. */
     private JLabel rotuloNumTentativasRestantes;
+    /** Valor mostrado para as tentativas restantes. */
     private JLabel numTentativasRestantes;
+    /** Rótulo que identifica o contador de usos da chave mestra. */
     private JLabel rotuloDurabilidadeChaveMestra;
+    /** Valor mostrado para a durabilidade da chave mestra. */
     private JLabel durabilidadeChaveMestra;
+    /** Painel que reúne as dicas encontradas. */
     private JTextArea areaDicas;
+    /** Histórico das mensagens da partida. */
     private JTextArea areaMensagens;
+    /** Campo em que o jogador digita o próximo comando. */
     private JTextField campoComando;
     /** Botão que permite iniciar outro jogo após o fim da partida. */
     private JButton botaoNovaPartida;
@@ -137,6 +145,11 @@ public final class JanelaSimulacao extends JFrame {
         });
 
         campoComando.addActionListener(new ActionListener() {
+            /**
+             * Envia o texto digitado ao controlador e limpa o campo de comando.
+             *
+             * @param evento envio do comando pelo campo de texto
+             */
             @Override
             public void actionPerformed(ActionEvent evento) {
                 String comando = campoComando.getText();
@@ -170,14 +183,26 @@ public final class JanelaSimulacao extends JFrame {
         visaoMapa.atualizarPosicao(posicao);
     }
 
+    /**
+     * Define quem deve receber os comandos enviados pela janela.
+     *
+     * @param controlador controlador da partida
+     */
     public void setControlador(ControladorGUI controlador) {
         this.controlador = controlador;
     }
 
+    /**
+     * Ativa ou bloqueia o campo de comandos. Quando o campo é ativado,
+     * solicita que o teclado volte para ele.
+     *
+     * @param habilitado {@code true} para permitir a entrada de comandos
+     */
     public void definirComandosHabilitados(boolean habilitado) {
         campoComando.setEnabled(habilitado);
         if (habilitado) {
             SwingUtilities.invokeLater(new Runnable() {
+                /** Devolve o foco ao campo para o jogador poder digitar novamente. */
                 @Override
                 public void run() {
                     campoComando.requestFocusInWindow();
@@ -195,10 +220,20 @@ public final class JanelaSimulacao extends JFrame {
         botaoNovaPartida.setEnabled(habilitada);
     }
 
+    /**
+     * Mostra o estado da partida no histórico de mensagens.
+     *
+     * @param estado texto que identifica o estado da partida
+     */
     public void exibirEstado(String estado) {
         adicionarMensagem("Estado da partida: " + estado);
     }
 
+    /**
+     * Acrescenta uma mensagem ao histórico e rola até o texto mais recente.
+     *
+     * @param mensagem texto que será mostrado ao jogador
+     */
     public void adicionarMensagem(String mensagem) {
         areaMensagens.append(mensagem);
 
@@ -214,10 +249,20 @@ public final class JanelaSimulacao extends JFrame {
         areaMensagens.setText("");
     }
 
+    /**
+     * Mostra o número atualizado de tentativas no painel.
+     *
+     * @param tentativas quantidade de tentativas restantes
+     */
     public void atualizarTentativas(int tentativas) {
         numTentativasRestantes.setText("" + tentativas);
     }
 
+    /**
+     * Mostra a durabilidade da chave mestra no painel.
+     *
+     * @param durabilidade quantidade de usos restantes informada pelo jogo
+     */
     public void atualizarDurabilidadeChave(int durabilidade) {
         durabilidadeChaveMestra.setText("" + durabilidade);
     }
@@ -227,10 +272,16 @@ public final class JanelaSimulacao extends JFrame {
         durabilidadeChaveMestra.setText(CHAVE_NAO_ENCONTRADA);
     }
 
+    /**
+     * Acrescenta ao painel o texto de uma dica encontrada.
+     *
+     * @param dica texto que será mostrado no painel
+     */
     public void adicionarDica(String dica) {
         areaDicas.append(dica + "\n\n");
     }
 
+    /** Esvazia o painel de dicas para receber a lista atual da partida. */
     public void limparDicas() {
         areaDicas.setText("");
     }

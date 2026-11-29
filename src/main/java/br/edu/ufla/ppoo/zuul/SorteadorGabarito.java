@@ -33,6 +33,16 @@ public class SorteadorGabarito {
         return sortear(nomesAmbientes, AMBIENTE_INICIAL);
     }
 
+    /**
+     * Sorteia o local do tesouro, das dicas e da chave, além da durabilidade da chave
+     * e do número inicial de tentativas. As dicas descartam locais diferentes do tesouro.
+     *
+     * @param nomesAmbientes nomes distintos dos cômodos disponíveis
+     * @param ambienteInicial nome do cômodo onde a partida começa
+     * @return locais e valores sorteados para a partida
+     * @throws NullPointerException se a lista for nula
+     * @throws IllegalArgumentException se faltar o ambiente inicial ou não houver cômodos suficientes
+     */
     ConfiguracaoGabarito sortear(List<String> nomesAmbientes, String ambienteInicial) {
         Objects.requireNonNull(nomesAmbientes,"A lista de ambientes é obrigatória.");
 

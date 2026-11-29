@@ -31,6 +31,11 @@ final class AnimacaoMapa {
     AnimacaoMapa(Consumer<Posicao> exibirQuadro) {
         this.exibirQuadro = Objects.requireNonNull(exibirQuadro, "O exibidor de quadros é obrigatório.");
         timer = new Timer(INTERVALO_ENTRE_QUADROS_MS, new ActionListener() {
+            /**
+             * Avança a animação a cada disparo do temporizador.
+             *
+             * @param evento disparo do temporizador do Swing
+             */
             @Override
             public void actionPerformed(ActionEvent evento) {
                 avancar();
@@ -82,6 +87,10 @@ final class AnimacaoMapa {
         quadrosRestantes = Collections.<Posicao>emptyIterator();
     }
 
+    /**
+     * Exibe a próxima posição do percurso. Se o último quadro já foi exibido,
+     * para o temporizador e avisa que a animação terminou.
+     */
     private void avancar() {
         if (quadrosRestantes.hasNext()) {
             exibirQuadro.accept(quadrosRestantes.next());
@@ -92,6 +101,7 @@ final class AnimacaoMapa {
         }
     }
 
+    /** Avisa o ouvinte, quando houver, de que a animação terminou. */
     private void notificarFim() {
         if (ouvinteFim != null) {
             ouvinteFim.actionPerformed(new ActionEvent(this, ActionEvent.ACTION_PERFORMED, "fim"));

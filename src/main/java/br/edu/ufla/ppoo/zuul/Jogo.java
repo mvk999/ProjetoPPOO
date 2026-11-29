@@ -51,14 +51,40 @@ public class Jogo {
         this(System.out, casa);
     }
 
+    /**
+     * Prepara uma partida com a casa indicada e um novo sorteio.
+     *
+     * @param saida fluxo que recebe as mensagens da partida
+     * @param casa configuração da casa
+     * @throws NullPointerException se a saída ou a configuração da casa for nula
+     */
     Jogo(PrintStream saida, ConfiguracaoJogo casa) {
         this(saida, new Random(), casa, null);
     }
 
+    /**
+     * Prepara uma partida na casa padrão com um gabarito já definido.
+     *
+     * @param saida fluxo que recebe as mensagens da partida
+     * @param sorteio gerador usado para sortear o estado das portas
+     * @param gabarito locais e valores iniciais da partida
+     * @throws NullPointerException se a saída, o gerador ou o gabarito for nulo
+     * @throws UncheckedIOException se a casa padrão não puder ser carregada
+     */
     Jogo(PrintStream saida, Random sorteio, ConfiguracaoGabarito gabarito) {
         this(saida, sorteio, carregarCasaPadrao(), Objects.requireNonNull(gabarito, "O gabarito é obrigatório."));
     }
 
+    /**
+     * Cria os ambientes e as portas, distribui os itens e posiciona o jogador.
+     * Se nenhum gabarito for fornecido, sorteia um antes de colocar os itens.
+     *
+     * @param saida fluxo que recebe as mensagens da partida
+     * @param sorteio gerador usado para sortear o estado das portas
+     * @param casa configuração da casa
+     * @param gabarito valores iniciais da partida, ou {@code null} para sortear
+     * @throws NullPointerException se a saída, o gerador ou a configuração da casa for nulo
+     */
     private Jogo(PrintStream saida, Random sorteio, ConfiguracaoJogo casa, ConfiguracaoGabarito gabarito) {
         this.saida = Objects.requireNonNull(saida, "A saída é obrigatória.");
         this.sorteio = Objects.requireNonNull(sorteio, "O sorteio de portas é obrigatório.");
@@ -99,6 +125,12 @@ public class Jogo {
         return casa;
     }
 
+    /**
+     * Carrega a casa usada quando o jogador inicia com o cenário padrão.
+     *
+     * @return configuração da casa padrão
+     * @throws UncheckedIOException se o arquivo padrão não puder ser lido ou for inválido
+     */
     private static ConfiguracaoJogo carregarCasaPadrao() {
         try {
             return new CarregadorConfiguracao().carregarPadrao();
@@ -116,6 +148,13 @@ public class Jogo {
         return configuracaoGabarito;
     }
 
+    /**
+     * Marca o local do tesouro e coloca a chave e as duas dicas
+     * nos ambientes indicados pelo gabarito.
+     *
+     * @param ambientes ambientes da partida, identificados pelo nome
+     * @throws IllegalStateException se o gabarito apontar para um ambiente inexistente
+     */
     private void distribuirTesouroEItens(Map<String, Ambiente> ambientes) {
         Ambiente ambienteTesouro = ambientes.get(configuracaoGabarito.getAmbienteTesouro());
         if (ambienteTesouro == null) {
@@ -135,6 +174,15 @@ public class Jogo {
                 configuracaoGabarito.getAmbienteNegadoDica2(), "segunda");
     }
 
+    /**
+     * Cria o texto que descarta um local do tesouro e guarda a dica no ambiente indicado.
+     *
+     * @param ambientes ambientes da partida, identificados pelo nome
+     * @param nomeAmbiente nome do ambiente onde a dica será encontrada
+     * @param ambienteNegado nome do ambiente descartado pela dica
+     * @param ordemDaDica identificação da dica usada na mensagem de erro
+     * @throws IllegalStateException se o local da dica não existir
+     */
     private void colocarDica(Map<String, Ambiente> ambientes, String nomeAmbiente,
                             String ambienteNegado, String ordemDaDica) {
         Ambiente ambiente = ambientes.get(nomeAmbiente);
@@ -144,21 +192,44 @@ public class Jogo {
         ambiente.adicionarItem(new Dica("O tesouro não está no(a) " + ambienteNegado + "."));
     }
 
+    /**
+     * Usa a coluna do cômodo para indicar se o tesouro está à esquerda, no centro
+     * ou à direita. O centro ocupa duas colunas em uma planta de largura par
+     * e uma coluna em uma planta de largura ímpar.
+     *
+     * @param casa configuração que guarda a planta e as posições dos cômodos
+     * @param nomeAmbienteTesouro nome do cômodo do tesouro
+     * @return texto da pista sobre a região da planta
+     * @throws IllegalStateException se o cômodo do tesouro não existir
+     */
     private static String criarPistaRegional(ConfiguracaoJogo casa, String nomeAmbienteTesouro) {
-        int metadeDaLargura = casa.getGrade().getFirst().length() / 2;
+        int largura = casa.getGrade().getFirst().length();
+        int inicioDoCentro = (largura - 1) / 2;
+        int fimDoCentro = largura / 2;
         for (Comodo comodo : casa.getComodos()) {
             if (comodo.nome().equals(nomeAmbienteTesouro)) {
-                String lado = comodo.coluna() < metadeDaLargura ? "esquerda" : "direita";
+                int coluna = comodo.coluna();
+                if (coluna >= inicioDoCentro && coluna <= fimDoCentro) {
+                    return "Pista extra: o tesouro está na região central da planta.";
+                }
+                String lado;
+                if (coluna < inicioDoCentro) {
+                    lado = "esquerda";
+                } else {
+                    lado = "direita";
+                }
                 return "Pista extra: o tesouro está na metade " + lado + " da planta.";
             }
         }
         throw new IllegalStateException("O gabarito indica um ambiente de tesouro inexistente.");
     }
 
+    /** {@return estado atual da partida} */
     EstadoPartida consultarEstado() {
         return estadoPartida;
     }
 
+    /** {@return {@code true} se o jogador ainda puder usar sua carga explosiva} */
     boolean temCargaDisponivel() {
         return jogador.getCargaDisponivel();
     }
@@ -185,15 +256,26 @@ public class Jogo {
         return criarResultado(mensagens, false, "", "");
     }
 
+    /**
+     * Mostra o nome do ambiente atual, as tentativas restantes e as saídas cadastradas.
+     *
+     * @return as mesmas mensagens em uma lista imutável
+     */
     private List<String> imprimirAmbienteAtual() {
         List<String> mensagens = new ArrayList<String>();
         Ambiente ambienteAtual = jogador.getAmbienteAtual();
         adicionarMensagem(mensagens, "Voce esta em " + ambienteAtual.getDescricao());
         adicionarMensagem(mensagens, "Atualmente voce possui " + tentativasRestantes + " tentativas restantes.");
-        adicionarMensagem(mensagens, "Saidas: " + String.join(" ", ambienteAtual.listarSaidas()));
+        adicionarMensagem(mensagens, "Saídas: " + ambienteAtual.descreverSaidas());
         return List.copyOf(mensagens);
     }
 
+    /**
+     * Guarda a mensagem no resultado em construção e a escreve no fluxo de saída.
+     *
+     * @param mensagens lista que recebe a mensagem
+     * @param mensagem texto produzido pelo jogo
+     */
     private void adicionarMensagem(List<String> mensagens, String mensagem) {
         mensagens.add(mensagem);
         saida.println(mensagem);
@@ -233,9 +315,24 @@ public class Jogo {
         return criarResultado(mensagens, false, "", "");
     }
 
+    /**
+     * Procura a porta na direção pedida e tenta abri-la. Uma tentativa comum
+     * consome uma unidade do contador. Usar a chave consome um uso da chave.
+     * Depois de tentar abrir a porta, sorteia novamente o estado das portas.
+     * Se a passagem abrir, move o jogador e recolhe os itens do destino.
+     *
+     * @param comando ação com a direção informada pelo jogador
+     * @param usarChave {@code true} para tentar abrir a porta com a chave mestra
+     * @param mensagens lista que recebe os avisos da ação
+     * @return estado da partida e informações sobre a tentativa e o deslocamento
+     */
     private ResultadoAcao irParaAmbiente(Comando comando, boolean usarChave, List<String> mensagens) {
         if (!comando.temArgumento()) {
-            adicionarMensagem(mensagens, usarChave ? "Usar a chave para onde?" : "Ir pra onde?");
+            if (usarChave) {
+                adicionarMensagem(mensagens, "Usar a chave para onde?");
+            } else {
+                adicionarMensagem(mensagens, "Ir pra onde?");
+            }
             return criarResultado(mensagens, false, "", "");
         }
 
@@ -287,6 +384,15 @@ public class Jogo {
         return criarResultado(mensagens, false, "", "");
     }
 
+    /**
+     * Cria uma porta e cadastra a mesma passagem como saída nos dois ambientes.
+     *
+     * @param ambienteA ambiente de um lado da porta
+     * @param direcaoA direção para atravessar saindo do primeiro ambiente
+     * @param ambienteB ambiente do outro lado da porta
+     * @param direcaoB direção para atravessar saindo do segundo ambiente
+     * @param idPorta identificador da porta na configuração
+     */
     private void conectarAmbientes(Ambiente ambienteA, String direcaoA,
                                    Ambiente ambienteB, String direcaoB, String idPorta) {
         Porta porta = new Porta(idPorta, ambienteA, ambienteB);
@@ -295,12 +401,20 @@ public class Jogo {
         portas.add(porta);
     }
 
+    /** Sorteia novamente, para cada porta da casa, se ela abre ou está emperrada. */
     private void sortearTodasAsPortas() {
         for (Porta porta : portas) {
             porta.sortearEstado(sorteio);
         }
     }
 
+    /**
+     * Encerra a partida quando o jogador digita o comando de saída sem argumento.
+     *
+     * @param comando ação solicitada pelo jogador
+     * @param mensagens lista que recebe o aviso se houver argumento
+     * @return {@code true} se a partida foi encerrada
+     */
     private boolean sair(Comando comando, List<String> mensagens) {
         if (comando.temArgumento()) {
             adicionarMensagem(mensagens, "Sair o que?");
@@ -310,6 +424,13 @@ public class Jogo {
         return true;
     }
 
+    /**
+     * Usa a carga no ambiente atual quando o comando vem sem argumento.
+     * O jogador vence se encontrar o tesouro e perde se o local estiver errado.
+     *
+     * @param comando ação solicitada pelo jogador
+     * @param mensagens lista que recebe o aviso ou o resultado da busca
+     */
     private void cavar(Comando comando, List<String> mensagens) {
         if (comando.temArgumento()) {
             adicionarMensagem(mensagens, "Cavar o que?");
@@ -324,18 +445,33 @@ public class Jogo {
         }
     }
 
+    /** {@return {@code true} após vitória, derrota ou encerramento pelo jogador} */
     private boolean partidaTerminou() {
         return estadoPartida == EstadoPartida.VITORIA || estadoPartida == EstadoPartida.DERROTA
                 || estadoPartida == EstadoPartida.ENCERRADA;
     }
 
+    /**
+     * Reúne as mensagens da ação e os dados atuais da partida para apresentação.
+     *
+     * @param mensagens mensagens geradas pela ação
+     * @param houveMovimento indica se o jogador mudou de ambiente
+     * @param origemId identificador do ambiente anterior, vazio se não houve movimento
+     * @param portaId identificador da porta usada, vazio se não houve movimento
+     * @return resultado para quem apresenta a partida
+     */
     private ResultadoAcao criarResultado(
         List<String> mensagens, boolean houveMovimento, String origemId, String portaId) {
 
         Ambiente ambienteAtual = jogador.getAmbienteAtual();
         ChaveMestra chave = jogador.getChave();
         boolean chaveEncontrada = chave != null;
-        int durabilidadeChave = chaveEncontrada ? chave.getDurabilidade() : 0;
+        int durabilidadeChave;
+        if (chaveEncontrada) {
+            durabilidadeChave = chave.getDurabilidade();
+        } else {
+            durabilidadeChave = 0;
+        }
 
         return new ResultadoAcao(
                 mensagens, ambienteAtual.listarSaidas(), jogador.getDicasEncontradas(), ambienteAtual.getId(),

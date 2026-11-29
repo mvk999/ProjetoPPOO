@@ -28,6 +28,14 @@ public class EscritorGabarito {
         gravar(Path.of(nomeArquivo), configuracao);
     }
 
+    /**
+     * Escreve o gabarito em UTF-8, com um valor por linha.
+     * Se o arquivo já existir, o novo gabarito substitui o anterior.
+     *
+     * @param arquivo caminho do arquivo de saída
+     * @param configuracao locais e valores sorteados na partida
+     * @throws IOException se o arquivo não puder ser criado ou escrito
+     */
     void gravar(Path arquivo, ConfiguracaoGabarito configuracao) throws IOException {
         try (BufferedWriter escritor = Files.newBufferedWriter(arquivo, StandardCharsets.UTF_8)) {
 
