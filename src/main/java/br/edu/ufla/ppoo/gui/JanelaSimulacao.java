@@ -1,5 +1,7 @@
 package br.edu.ufla.ppoo.gui;
 
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -21,6 +23,8 @@ import javax.swing.JTextField;
  */
 public final class JanelaSimulacao extends JFrame {
     private static final long serialVersionUID = 1L;
+
+    private ControladorGUI controlador;
 
     /** Painel que apresenta o mapa e a posição do personagem. */
     private final VisaoMapa visaoMapa;
@@ -51,10 +55,10 @@ public final class JanelaSimulacao extends JFrame {
         
 
         rotuloNumTentativasRestantes = new JLabel("Nº de Tentativas Restantes:");
-        numTentativasRestantes = new JLabel("30"); // exemplo
+        numTentativasRestantes = new JLabel(""); // exemplo
 
         rotuloDurabilidadeChaveMestra = new JLabel("Durabilidade da Chave Mestra:");
-        durabilidadeChaveMestra = new JLabel("10"); // exemplo 
+        durabilidadeChaveMestra = new JLabel("--"); // exemplo 
 
         rotuloNumTentativasRestantes.setFont(new Font("Arial", Font.PLAIN, 16));
         numTentativasRestantes.setFont(new Font("Arial", Font.PLAIN, 16));
@@ -120,6 +124,15 @@ public final class JanelaSimulacao extends JFrame {
 
         campoComando = new JTextField();
 
+        campoComando.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+                String comando = campoComando.getText();
+                controlador.processarComando(comando);
+                campoComando.setText("");
+            }
+        });
+
         painelComando.add(indicadorComando, BorderLayout.WEST);
         painelComando.add(campoComando, BorderLayout.CENTER);
 
@@ -142,5 +155,33 @@ public final class JanelaSimulacao extends JFrame {
      */
     void exibirPosicao(Posicao posicao) {
         visaoMapa.atualizarPosicao(posicao);
+    }
+
+    public void setControlador(ControladorGUI controlador) {
+        this.controlador = controlador;
+    }
+
+    public void adicionarMensagem(String mensagem) {
+        areaMensagens.append(mensagem);
+
+        if (!mensagem.endsWith("\n")) {
+            areaMensagens.append("\n");
+        }
+    }
+
+    public void atualizarTentativas(int tentativas) {
+        numTentativasRestantes.setText("" + tentativas);
+    }
+
+    public void atualizarDurabilidadeChave(int durabilidade) {
+        durabilidadeChaveMestra.setText("" + durabilidade);
+    }
+
+    public void adicionarDica(String dica) {
+        areaDicas.append(dica + "\n\n");
+    }
+
+    public void limparDicas() {
+        areaDicas.setText("");
     }
 }

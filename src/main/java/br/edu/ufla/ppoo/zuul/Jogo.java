@@ -39,7 +39,7 @@ public class Jogo {
      * @param saida destino das mensagens da sessão
      * @throws NullPointerException se a saída for nula
      */
-    Jogo(PrintStream saida) {
+    public Jogo(PrintStream saida) {
         this.saida = Objects.requireNonNull(saida, "A saída é obrigatória.");
         jogador = new Jogador(criarAmbientes());
         tentativasRestantes = configuracaoGabarito.getTentativasIniciais();
@@ -119,7 +119,7 @@ public class Jogo {
     /**
      * Apresenta a mensagem de boas-vindas e o ambiente inicial.
      */
-    void iniciar() {
+    public void iniciar() {
         estadoPartida = EstadoPartida.EM_ANDAMENTO;
         saida.println();
         saida.println("Bem-vindo à casa mal-assombrada!");
@@ -144,7 +144,7 @@ public class Jogo {
      * @param comando ação recebida do analisador
      * @return {@code true} se o comando encerra a sessão
      */
-    boolean processarComando(Comando comando) {
+    public boolean processarComando(Comando comando) {
         String palavra = comando.getPalavraDeComando();
 
         if (Comando.SAIR.equals(palavra)) {
@@ -286,7 +286,33 @@ public class Jogo {
     }
 
     private boolean partidaTerminou() {
-    return estadoPartida == EstadoPartida.VITORIA || estadoPartida == EstadoPartida.DERROTA;
-}
+        return estadoPartida == EstadoPartida.VITORIA || estadoPartida == EstadoPartida.DERROTA;
+    }
+
+    public int getTentativasRestantes() {
+        return tentativasRestantes;
+    }
+
+    public Ambiente getAmbienteAtual() {
+        return jogador.getAmbienteAtual();
+    }
+
+    public int getDurabilidadeChaveMestra() {
+        ChaveMestra chave = jogador.getChave();
+
+        if (chave == null) {
+            return 0;
+        }
+
+        return chave.getDurabilidade();
+    }
+
+    public List<String> getDicasEncontradas() {
+        return jogador.getDicasEncontradas();
+    }
+
+    public EstadoPartida getEstadoPartida() {
+        return estadoPartida;
+    }
 
 }
