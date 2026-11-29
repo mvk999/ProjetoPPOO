@@ -12,9 +12,9 @@ import javax.swing.SwingUtilities;
  *
  * @author Luiz Merschmann
  */
-public final class Principal {
+public final class TesteGUI {
     /** Restringe a criação da classe ao próprio código. A demonstração começa em {@code main}. */
-    private Principal() {
+    private TesteGUI() {
     }
 
     /**

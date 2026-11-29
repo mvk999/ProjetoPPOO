@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 @ResourceLock(Resources.SYSTEM_OUT)
-class PrincipalTest {
+class TesteGUITest {
     @Test
     void recusaEntrarNaDemonstracaoPelaThreadDeEventos() throws Exception {
         SwingUtilities.invokeAndWait(new Runnable() {
@@ -34,7 +34,7 @@ class PrincipalTest {
                 assertThrows(IllegalStateException.class, new Executable() {
                     @Override
                     public void execute() throws Exception {
-                        Principal.main(new String[0]);
+                        TesteGUI.main(new String[0]);
                     }
                 });
             }
@@ -50,11 +50,11 @@ class PrincipalTest {
         FutureTask<Void> demonstracao = new FutureTask<Void>(new Callable<Void>() {
             @Override
             public Void call() throws Exception {
-                Principal.main(new String[0]);
+                TesteGUI.main(new String[0]);
                 return null;
             }
         });
-        Thread demonstrador = new Thread(demonstracao, "teste-principal-swing");
+        Thread demonstrador = new Thread(demonstracao, "teste-gui-swing");
         demonstrador.setDaemon(true);
         AWTEventListener ouvinte = new AWTEventListener() {
             @Override

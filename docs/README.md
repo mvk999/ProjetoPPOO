@@ -18,7 +18,7 @@ mvn clean verify
 
 ```text
 java -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.zuul.Programa
-java -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.gui.Principal
+java -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.gui.TesteGUI
 ```
 
 No terminal, digite `ajuda`, `ir norte` e `sair` para experimentar uma sessão. O programa grava `gabarito.txt` no diretório corrente antes de aceitar comandos. Na demonstração, os percursos avançam automaticamente. Fechar a janela interrompe a sequência. A execução gráfica requer uma sessão com tela. O JAR inclui as duas classes de entrada, as imagens e o cenário textual padrão.
@@ -33,7 +33,7 @@ No terminal, digite `ajuda`, `ir norte` e `sair` para experimentar uma sessão. 
 | `gui.Posicao` e `Mapa` | `Posicao` é imutável e possui igualdade e hash por coordenadas. A grade usa colunas e linhas a partir de zero. `Mapa` copia paredes e letreiros, valida os limites e expõe coleções imutáveis. |
 | `gui.HeuristicaAEstrela` | `encontrarCaminho(origem, destino)` devolve o caminho mínimo ortogonal com os dois extremos. O retorno é vazio para extremos bloqueados, fora da grade ou sem ligação. Extremos iguais e transitáveis produzem uma lista de um elemento. Argumentos nulos são considerados erro de chamada. |
 | `gui.VisaoMapa` e `AnimacaoMapa` | A visão mantém o desenho do mapa e a posição visual. A animação recebe uma cópia do percurso, atualiza os quadros na thread de eventos do Swing e avisa o ouvinte uma vez após a conclusão. O cancelamento mantém o último quadro e encerra a animação sem emitir o evento de conclusão. |
-| `gui.Principal` e `Simulacao` | `Principal.main` roda fora da thread de eventos. `Simulacao` cria, exibe e atualiza a janela nessa thread. `executarSimulacao` calcula o percurso na thread que chamou e devolve uma conclusão assíncrona. O valor `true` indica que o resultado foi apresentado, inclusive quando não há caminho. O valor `false` indica fechamento da janela. Uma solicitação sobreposta falha com `IllegalStateException`. Aguarde a conclusão fora da thread de eventos. |
+| `gui.TesteGUI` e `Simulacao` | `TesteGUI.main` roda fora da thread de eventos. `Simulacao` cria, exibe e atualiza a janela nessa thread. `executarSimulacao` calcula o percurso na thread que chamou e devolve uma conclusão assíncrona. O valor `true` indica que o resultado foi apresentado, inclusive quando não há caminho. O valor `false` indica fechamento da janela. Uma solicitação sobreposta falha com `IllegalStateException`. Aguarde a conclusão fora da thread de eventos. |
 
 Os fontes ativos estão em `src/main/java/br/edu/ufla/ppoo/{zuul,gui}`. As imagens usadas pela demonstração estão em `src/main/resources/Imagens`. As cópias em [bases-originais](bases-originais) servem para comparação e ficam fora da compilação.
 
@@ -79,8 +79,8 @@ Para incluir os caminhos de execução do JAR, rode o primeiro comando Java abai
 ```powershell
 $agente = Join-Path $HOME '.m2/repository/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar'
 $jacoco = "-javaagent:${agente}=destfile=target/jacoco.exec"
-java "$jacoco" -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.gui.Principal
-java '-Djava.awt.headless=true' "$jacoco" -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.gui.Principal
+java "$jacoco" -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.gui.TesteGUI
+java '-Djava.awt.headless=true' "$jacoco" -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.gui.TesteGUI
 mvn org.jacoco:jacoco-maven-plugin:0.8.13:report
 ```
 

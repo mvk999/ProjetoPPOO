@@ -2,7 +2,7 @@
 
 O projeto está no fim da etapa de correção das duas bases fornecidas para o trabalho prático de Práticas de Programação Orientada a Objetos da UFLA. O último commit de implementação descrito aqui é `760a0de`, de referência para a verificação de 26/11/2026.
 
-O código atual tem dois pontos de entrada independentes. `br.edu.ufla.ppoo.zuul.Programa` executa a aventura textual original na universidade. `br.edu.ufla.ppoo.gui.Principal` abre uma demonstração Swing que percorre a planta da casa do enunciado. A sessão do terminal guarda seu ambiente atual. A demonstração guarda a posição visual do personagem e recebe pares de coordenadas de uma sequência predefinida.
+O código atual tem dois pontos de entrada independentes. `br.edu.ufla.ppoo.zuul.Programa` executa a aventura textual original na universidade. `br.edu.ufla.ppoo.gui.TesteGUI` abre uma demonstração Swing que percorre a planta da casa do enunciado. A sessão do terminal guarda seu ambiente atual. A demonstração guarda a posição visual do personagem e recebe pares de coordenadas de uma sequência predefinida.
 
 ## Onde encontrar cada parte
 
@@ -86,7 +86,7 @@ O código ativo conserva os créditos do material de origem nas classes adaptada
 - [`VisaoMapa`](../src/main/java/br/edu/ufla/ppoo/gui/VisaoMapa.java) é um `JPanel`. Carrega `tijolo.png` e `pessoa.png` pelo classpath e pré-renderiza a grade, paredes e letreiros em um `BufferedImage` com células de 40 pixels. Guarda a posição visual separadamente e redesenha o personagem sobre o fundo a cada quadro. Ao sair de uma célula com letreiro, o fundo volta a ser exibido integralmente. O redimensionamento usa escala uniforme e centraliza a imagem. Recurso ausente ou formato inválido produz `IllegalStateException`, e falha de leitura produz `UncheckedIOException`.
 - [`AnimacaoMapa`](../src/main/java/br/edu/ufla/ppoo/gui/AnimacaoMapa.java) recebe uma operação para exibir cada quadro e um ouvinte opcional de término. Copia e valida o percurso, exibe a origem imediatamente e agenda os quadros restantes com um timer Swing de 100 ms. Um percurso unitário termina no próprio evento. Nos demais, o último quadro fica disponível por um intervalo antes da notificação. A animação rejeita um percurso vazio ou outra animação quando o timer está ativo. `cancelar()` para o timer, mantém a última posição visual e encerra o percurso sem emitir o evento de conclusão.
 - [`Simulacao`](../src/main/java/br/edu/ufla/ppoo/gui/Simulacao.java) é construída na thread de eventos do Swing, onde cria e exibe a janela. `executarSimulacao` calcula o caminho na thread chamadora e agenda a apresentação no Swing. O `CompletionStage<Boolean>` resolve com `true` quando o resultado foi apresentado, inclusive quando a lista é vazia e a posição visual é preservada. Resolve com `false` quando a janela fecha antes do término ou já está fechada. Pedidos sobrepostos terminam excepcionalmente com `IllegalStateException`. O fechamento cancela a animação ativa e resolve a execução pendente.
-- [`Principal.main`](../src/main/java/br/edu/ufla/ppoo/gui/Principal.java) roda fora da thread de eventos e agenda a criação da simulação no Swing. Percorre todos os pares ordenados com nomes distintos, aguarda um resultado por vez e inicia o par seguinte. São 72 percursos, nove origens vezes oito destinos. Fechar a janela encerra a sequência. Ao terminar normalmente, o processo informa `Simulação concluída.` e a janela fica aberta até ser fechada. Em caso de interrupção ou falha durante a execução, `Principal` agenda o fechamento de uma janela que tenha sido criada.
+- [`TesteGUI.main`](../src/main/java/br/edu/ufla/ppoo/gui/TesteGUI.java) roda fora da thread de eventos e agenda a criação da simulação no Swing. Percorre todos os pares ordenados com nomes distintos, aguarda um resultado por vez e inicia o par seguinte. São 72 percursos, nove origens vezes oito destinos. Fechar a janela encerra a sequência. Ao terminar normalmente, o processo informa `Simulação concluída.` e a janela fica aberta até ser fechada. Em caso de interrupção ou falha durante a execução, `TesteGUI` agenda o fechamento de uma janela que tenha sido criada.
 
 ## Como reproduzir o funcionamento atual
 
@@ -95,7 +95,7 @@ O ambiente verificado usou Java 21 e Maven 3.9.16. Os comandos abaixo partem da 
 ```text
 mvn clean verify
 java -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.zuul.Programa
-java -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.gui.Principal
+java -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.gui.TesteGUI
 ```
 
 Uma sessão textual curta pode usar `ajuda`, `ir sul`, `ir oeste` e `sair`, cada um em uma linha. A sessão mostra a ajuda, muda da entrada da universidade para o laboratório, informa que ali não há passagem para oeste e encerra.

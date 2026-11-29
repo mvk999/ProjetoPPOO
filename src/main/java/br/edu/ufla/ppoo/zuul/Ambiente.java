@@ -209,7 +209,7 @@ public class Ambiente {
         descricao.setEmptyValue("nenhuma");
         for (String direcao : listarSaidas()) {
             Ambiente destino = consultarSaida(direcao);
-            descricao.add(direcao + " → " + destino.getNome());
+            descricao.add(direcao + " -> " + destino.getNome());
         }
         return descricao.toString();
     }
