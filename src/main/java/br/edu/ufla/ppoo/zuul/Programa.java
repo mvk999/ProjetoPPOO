@@ -98,8 +98,13 @@ public final class Programa {
             Comando comando = analisador.interpretar(linha);
             if (Comando.AJUDA.equals(comando.getPalavraDeComando())) {
                 imprimirAjuda(saida, analisador.consultarAjuda());
-            } else if (jogo.processarComando(comando)) {
-                return;
+            } else {
+                ResultadoAcao resultado = jogo.processarComando(comando);
+                if (resultado.estado() == EstadoPartida.VITORIA
+                        || resultado.estado() == EstadoPartida.DERROTA
+                        || resultado.estado() == EstadoPartida.ENCERRADA) {
+                    return;
+                }
             }
         }
     }

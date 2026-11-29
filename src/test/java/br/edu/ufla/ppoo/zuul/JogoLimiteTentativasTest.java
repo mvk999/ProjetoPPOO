@@ -3,6 +3,7 @@ package br.edu.ufla.ppoo.zuul;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Random;
 
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,28 @@ class JogoLimiteTentativasTest {
 
     private final ByteArrayOutputStream mensagens = new ByteArrayOutputStream();
     private final Analisador analisador = new Analisador();
+
+    @Test
+    void iniciarDevolveAsMensagensEUmRetratoDoEstadoInicial() {
+        SorteioPortas sorteio = new SorteioPortas(false);
+        Jogo jogo = criarJogo(sorteio);
+
+        ResultadoAcao resultado = jogo.iniciar();
+
+        assertEquals(EstadoPartida.EM_ANDAMENTO, resultado.estado());
+        assertEquals("sala-tv", resultado.ambienteId());
+        assertEquals("Sala de TV", resultado.nomeAmbiente());
+        assertEquals(TENTATIVAS_INICIAIS, resultado.tentativasRestantes());
+        assertEquals(List.of("norte"), resultado.saidas());
+        assertFalse(resultado.chaveEncontrada());
+        assertEquals(0, resultado.durabilidadeChave());
+        assertFalse(resultado.houveMovimento());
+        assertEquals("", resultado.origemId());
+        assertEquals("", resultado.portaId());
+        assertTrue(resultado.mensagens().contains("Bem-vindo à casa mal-assombrada!"));
+        assertTrue(resultado.mensagens().contains("Voce esta em Sala de TV"));
+        assertEquals(8, sorteio.chamadas);
+    }
 
     @Test
     void ultimaPortaEmperradaEncerraAPartidaEBloqueiaCavar() {
@@ -144,7 +167,10 @@ class JogoLimiteTentativasTest {
     }
 
     private boolean processar(Jogo jogo, String comando) {
-        return jogo.processarComando(analisador.interpretar(comando));
+        ResultadoAcao resultado = jogo.processarComando(analisador.interpretar(comando));
+        return resultado.estado() == EstadoPartida.VITORIA
+                || resultado.estado() == EstadoPartida.DERROTA
+                || resultado.estado() == EstadoPartida.ENCERRADA;
     }
 
     private static final class SorteioPortas extends Random {

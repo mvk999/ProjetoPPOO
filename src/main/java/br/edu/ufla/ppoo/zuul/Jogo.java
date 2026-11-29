@@ -132,27 +132,38 @@ public class Jogo {
 
     /**
      * Sorteia o estado inicial das portas e apresenta a abertura de uma partida preparada.
+     *
+     * @return resultado com as mensagens e o estado atual do jogo
      */
-    void iniciar() {
+    ResultadoAcao iniciar() {
+        List<String> mensagens = new ArrayList<String>();
         if (estadoPartida != EstadoPartida.PREPARADA) {
-            return;
+            return criarResultado(mensagens, false, "", "");
         }
         sortearTodasAsPortas();
         estadoPartida = EstadoPartida.EM_ANDAMENTO;
-        saida.println();
-        saida.println("Bem-vindo à casa mal-assombrada!");
-        saida.println("Você é um caçador de tesouros procurando por uma fortuna enterrada.");
-        saida.println("Você possui " + tentativasRestantes + " tentativas.");
-        saida.println("Digite '" + Comando.AJUDA + "' se voce precisar de ajuda.");
-        saida.println();
-        imprimirAmbienteAtual();
+        adicionarMensagem(mensagens, "");
+        adicionarMensagem(mensagens, "Bem-vindo à casa mal-assombrada!");
+        adicionarMensagem(mensagens, "Você é um caçador de tesouros procurando por uma fortuna enterrada.");
+        adicionarMensagem(mensagens, "Você possui " + tentativasRestantes + " tentativas.");
+        adicionarMensagem(mensagens, "Digite '" + Comando.AJUDA + "' se voce precisar de ajuda.");
+        adicionarMensagem(mensagens, "");
+        mensagens.addAll(imprimirAmbienteAtual());
+        return criarResultado(mensagens, false, "", "");
     }
 
-    private void imprimirAmbienteAtual() {
+    private List<String> imprimirAmbienteAtual() {
+        List<String> mensagens = new ArrayList<String>();
         Ambiente ambienteAtual = jogador.getAmbienteAtual();
-        saida.println("Voce esta em " + ambienteAtual.getDescricao());
-        saida.println("Atualmente voce possui " + tentativasRestantes + " tentativas restantes.");
-        saida.println("Saidas: " + String.join(" ", ambienteAtual.listarSaidas()));
+        adicionarMensagem(mensagens, "Voce esta em " + ambienteAtual.getDescricao());
+        adicionarMensagem(mensagens, "Atualmente voce possui " + tentativasRestantes + " tentativas restantes.");
+        adicionarMensagem(mensagens, "Saidas: " + String.join(" ", ambienteAtual.listarSaidas()));
+        return List.copyOf(mensagens);
+    }
+
+    private void adicionarMensagem(List<String> mensagens, String mensagem) {
+        mensagens.add(mensagem);
+        saida.println(mensagem);
     }
 
     /**
@@ -160,57 +171,57 @@ public class Jogo {
      * cabe ao ponto de entrada. Se a partida ainda estiver preparada, inicia a sessão.
      *
      * @param comando ação recebida do analisador
-     * @return {@code true} se o comando encerra a sessão ou se a partida já terminou
+     * @return resultado com as mensagens, o estado e os dados da ação
      */
-    boolean processarComando(Comando comando) {
+    ResultadoAcao processarComando(Comando comando) {
         if (partidaTerminou()) {
-            return true;
+            return criarResultado(List.<String>of(), false, "", "");
         }
-        iniciar();
+        List<String> mensagens = new ArrayList<String>();
+        mensagens.addAll(iniciar().mensagens());
         String palavra = comando.getPalavraDeComando();
 
         if (Comando.SAIR.equals(palavra)) {
-            return sair(comando);
+            sair(comando, mensagens);
+            return criarResultado(mensagens, false, "", "");
         }
         if (Comando.CAVAR.equals(palavra)) {
-            cavar(comando);
-            return partidaTerminou();
+            cavar(comando, mensagens);
+            return criarResultado(mensagens, false, "", "");
         }
         if (Comando.CHAVE.equals(palavra)) {
-            irParaAmbiente(comando, true);
-            return partidaTerminou();
+            return irParaAmbiente(comando, true, mensagens);
         }
         if (Comando.IR.equals(palavra)) {
-            irParaAmbiente(comando, false);
-            return partidaTerminou();
+            return irParaAmbiente(comando, false, mensagens);
         }
 
-        saida.println("Eu nao entendi o que voce disse...");
-        return false;
+        adicionarMensagem(mensagens, "Eu nao entendi o que voce disse...");
+        return criarResultado(mensagens, false, "", "");
     }
 
-    private void irParaAmbiente(Comando comando, boolean usarChave) {
+    private ResultadoAcao irParaAmbiente(Comando comando, boolean usarChave, List<String> mensagens) {
         if (!comando.temArgumento()) {
-            saida.println(usarChave ? "Usar a chave para onde?" : "Ir pra onde?");
-            return;
+            adicionarMensagem(mensagens, usarChave ? "Usar a chave para onde?" : "Ir pra onde?");
+            return criarResultado(mensagens, false, "", "");
         }
 
         String direcao = comando.getArgumento();
         Ambiente ambienteAtual = jogador.getAmbienteAtual();
         Porta porta = ambienteAtual.consultarPortaNaDirecao(direcao);
         if (porta == null) {
-            saida.println("Nao ha passagem!");
-            return;
+            adicionarMensagem(mensagens, "Nao ha passagem!");
+            return criarResultado(mensagens, false, "", "");
         }
 
         boolean abriu;
         if (usarChave) {
             abriu = jogador.tentarUsarChave();
             if (!abriu) {
-                saida.println("Você não possui uma chave mestra utilizável.");
-                return;
+                adicionarMensagem(mensagens, "Você não possui uma chave mestra utilizável.");
+                return criarResultado(mensagens, false, "", "");
             }
-            saida.println("Você usou a chave mestra. Durabilidade restante: "
+            adicionarMensagem(mensagens, "Você usou a chave mestra. Durabilidade restante: "
                     + jogador.getChave().getDurabilidade() + ".");
         } else {
             abriu = porta.abreNormalmente();
@@ -221,21 +232,25 @@ public class Jogo {
         if (abriu) {
             Ambiente proximoAmbiente = porta.outroLado(ambienteAtual);
             for (String mensagem : jogador.moverPara(proximoAmbiente)) {
-                saida.println(mensagem);
+                adicionarMensagem(mensagens, mensagem);
             }
-            imprimirAmbienteAtual();
+            mensagens.addAll(imprimirAmbienteAtual());
         } else {
-            saida.println("A porta está emperrada. Não foi possível abrir. " + tentativasRestantes + " tentativas restantes.");
+            adicionarMensagem(mensagens, "A porta está emperrada. Não foi possível abrir. " + tentativasRestantes + " tentativas restantes.");
         }
 
         if (tentativasRestantes == 0) {
             estadoPartida = EstadoPartida.DERROTA;
-            saida.println("Você não possui tentativas restantes. Game over.");
+            adicionarMensagem(mensagens, "Você não possui tentativas restantes. Game over.");
         }
+        if (abriu) {
+            return criarResultado(mensagens, true, ambienteAtual.getId(), porta.getId());
+        }
+        return criarResultado(mensagens, false, "", "");
     }
 
     private void conectarAmbientes(Ambiente ambienteA, String direcaoA,
-                                          Ambiente ambienteB, String direcaoB, String idPorta) {
+                                   Ambiente ambienteB, String direcaoB, String idPorta) {
         Porta porta = new Porta(idPorta, ambienteA, ambienteB);
         ambienteA.definirSaida(direcaoA, porta);
         ambienteB.definirSaida(direcaoB, porta);
@@ -248,31 +263,45 @@ public class Jogo {
         }
     }
 
-    private boolean sair(Comando comando) {
+    private boolean sair(Comando comando, List<String> mensagens) {
         if (comando.temArgumento()) {
-            saida.println("Sair o que?");
+            adicionarMensagem(mensagens, "Sair o que?");
             return false;
         }
         estadoPartida = EstadoPartida.ENCERRADA;
         return true;
     }
 
-    private void cavar(Comando comando) {
+    private void cavar(Comando comando, List<String> mensagens) {
         if (comando.temArgumento()) {
-            saida.println("Cavar o que?");
+            adicionarMensagem(mensagens, "Cavar o que?");
             return;
         }
         if (jogador.consumirCarga()) {
             estadoPartida = EstadoPartida.VITORIA;
-            saida.println("Você encontrou o tesouro. Parabéns!");
+            adicionarMensagem(mensagens, "Você encontrou o tesouro. Parabéns!");
         } else {
             estadoPartida = EstadoPartida.DERROTA;
-            saida.println("Você cavou e não encontrou nada. Game Over.");
+            adicionarMensagem(mensagens, "Você cavou e não encontrou nada. Game Over.");
         }
     }
 
     private boolean partidaTerminou() {
         return estadoPartida == EstadoPartida.VITORIA || estadoPartida == EstadoPartida.DERROTA
                 || estadoPartida == EstadoPartida.ENCERRADA;
+    }
+
+    private ResultadoAcao criarResultado(
+        List<String> mensagens, boolean houveMovimento, String origemId, String portaId) {
+
+        Ambiente ambienteAtual = jogador.getAmbienteAtual();
+        ChaveMestra chave = jogador.getChave();
+        boolean chaveEncontrada = chave != null;
+        int durabilidadeChave = chaveEncontrada ? chave.getDurabilidade() : 0;
+
+        return new ResultadoAcao(
+                mensagens, ambienteAtual.listarSaidas(), jogador.getDicasEncontradas(), ambienteAtual.getId(),
+                ambienteAtual.getNome(), estadoPartida, tentativasRestantes, chaveEncontrada, durabilidadeChave,
+                houveMovimento, origemId, portaId);
     }
 }

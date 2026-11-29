@@ -143,8 +143,10 @@ class JogoNavegacaoTest {
             Jogo jogo = new Jogo();
             jogo.iniciar();
             Analisador analisador = new Analisador();
-            assertFalse(jogo.processarComando(analisador.interpretar("ir sul")));
-            assertTrue(jogo.processarComando(analisador.interpretar("sair")));
+            ResultadoAcao movimento = jogo.processarComando(analisador.interpretar("ir sul"));
+            assertFalse(movimento.estado() == EstadoPartida.ENCERRADA);
+            ResultadoAcao saida = jogo.processarComando(analisador.interpretar("sair"));
+            assertTrue(saida.estado() == EstadoPartida.ENCERRADA);
             List<String> linhas = mensagens.toString(StandardCharsets.UTF_8).lines().toList();
             assertTrue(linhas.contains(SALA_TV));
             assertTrue(linhas.contains(SEM_PASSAGEM));
