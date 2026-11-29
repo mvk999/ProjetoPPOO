@@ -133,9 +133,11 @@ public class ControladorGUI {
             resultado.tentativasRestantes()
         );
 
-        janela.atualizarDurabilidadeChave(
-            resultado.durabilidadeChave()
-        );
+        if (resultado.chaveEncontrada()) {
+            janela.atualizarDurabilidadeChave(
+                resultado.durabilidadeChave()
+            );
+        }
 
         janela.limparDicas();
 

@@ -56,10 +56,9 @@ public final class JanelaSimulacao extends JFrame {
         
 
         rotuloNumTentativasRestantes = new JLabel("Nº de Tentativas Restantes:");
-        numTentativasRestantes = new JLabel(""); // exemplo
-
+        numTentativasRestantes = new JLabel(""); 
         rotuloDurabilidadeChaveMestra = new JLabel("Durabilidade da Chave Mestra:");
-        durabilidadeChaveMestra = new JLabel("--"); // exemplo 
+        durabilidadeChaveMestra = new JLabel("--"); 
 
         rotuloNumTentativasRestantes.setFont(new Font("Arial", Font.PLAIN, 16));
         numTentativasRestantes.setFont(new Font("Arial", Font.PLAIN, 16));
