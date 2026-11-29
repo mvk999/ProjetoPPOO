@@ -184,6 +184,8 @@ public final class JanelaSimulacao extends JFrame {
         if (!mensagem.endsWith("\n")) {
             areaMensagens.append("\n");
         }
+        // Move o cursor de texto para o fim para que o Swing role até a mensagem mais recente.
+        areaMensagens.setCaretPosition(areaMensagens.getDocument().getLength());
     }
 
     public void atualizarTentativas(int tentativas) {

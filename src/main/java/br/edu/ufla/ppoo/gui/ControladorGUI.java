@@ -25,10 +25,18 @@ public class ControladorGUI {
     private boolean partidaEncerrada;
     private boolean animacaoEmAndamento;
 
+    /**
+     * Cria o controlador de uma nova partida para a janela informada.
+     *
+     * @param janela janela que exibe a partida
+     */
     public ControladorGUI(JanelaSimulacao janela) {
+        this(janela, new Jogo());
+    }
 
+    ControladorGUI(JanelaSimulacao janela, Jogo jogo) {
         this.janela = janela;
-        this.jogo = new Jogo();
+        this.jogo = jogo;
         this.analisador = new Analisador();
 
         this.busca = new HeuristicaAEstrela(
