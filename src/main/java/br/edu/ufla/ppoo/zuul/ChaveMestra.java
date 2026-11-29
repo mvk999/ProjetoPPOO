@@ -20,6 +20,17 @@ public final class ChaveMestra extends ItemEncontravel {
         this.durabilidade = durabilidade;
     }
 
+    @Override
+    public String coletar(Jogador jogador) {
+        jogador.receberChave(this);
+        return "Voce encontrou uma chave mestra com durabilidade " + durabilidade + ".";
+    }
+
+    /**
+     * Consulta quantas portas ainda podem ser abertas com a chave.
+     *
+     * @return durabilidade restante
+     */
     public int getDurabilidade() {
         return durabilidade;
     }

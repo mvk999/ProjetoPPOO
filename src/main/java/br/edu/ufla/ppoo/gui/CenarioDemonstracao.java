@@ -58,6 +58,26 @@ final class CenarioDemonstracao {
         return REFERENCIAS;
     }
 
+    /**
+     * Fornece as posições dos ambientes indexadas por seus identificadores.
+     * @return mapa imutável de identificadores para posições
+     */
+    static Map<String, Posicao> posicoesPorId() {
+        Map<String, Posicao> posicoes = new LinkedHashMap<String, Posicao>();
+
+        posicoes.put("quarto-1", new Posicao(4, 2));
+        posicoes.put("quarto-2", new Posicao(16, 2));
+        posicoes.put("lavabo", new Posicao(4, 6));
+        posicoes.put("banheiro", new Posicao(16, 6));
+        posicoes.put("sala-jantar", new Posicao(4, 10));
+        posicoes.put("cozinha", new Posicao(16, 10));
+        posicoes.put("sala-tv", new Posicao(4, 14));
+        posicoes.put("area-servico", new Posicao(16, 14));
+        posicoes.put("corredor", new Posicao(9, 6));
+
+        return Collections.<String, Posicao>unmodifiableMap(posicoes);
+    }
+
     private static Mapa criarMapa() {
         Set<Posicao> paredes = new HashSet<Posicao>();
         Map<Posicao, String> letreiros = new HashMap<Posicao, String>();

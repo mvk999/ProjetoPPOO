@@ -6,25 +6,42 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
+/**
+ * Sorteia a distribuição de tesouro e itens e os limites iniciais da partida.
+ */
 public class SorteadorGabarito {
     private static final String AMBIENTE_INICIAL = "Sala de TV";
 
     private final Random geradorAleatorio;
 
+    /**
+     * Cria um sorteador com seu próprio gerador aleatório.
+     */
     public SorteadorGabarito() {
         geradorAleatorio = new Random();
     }
 
+    /**
+     * Sorteia o gabarito para uma partida que começa na Sala de TV.
+     *
+     * @param nomesAmbientes nomes distintos dos ambientes disponíveis
+     * @return gabarito sorteado
+     * @throws NullPointerException se a lista for nula
+     * @throws IllegalArgumentException se faltar a Sala de TV ou não houver ambientes suficientes
+     */
     public ConfiguracaoGabarito sortear(List<String> nomesAmbientes) {
+        return sortear(nomesAmbientes, AMBIENTE_INICIAL);
+    }
 
+    ConfiguracaoGabarito sortear(List<String> nomesAmbientes, String ambienteInicial) {
         Objects.requireNonNull(nomesAmbientes,"A lista de ambientes é obrigatória.");
 
         if (nomesAmbientes.size() < 4) {
             throw new IllegalArgumentException("São necessários pelo menos quatro ambientes.");
         }
 
-        if (!nomesAmbientes.contains(AMBIENTE_INICIAL)) {
-            throw new IllegalArgumentException("A lista deve incluir o ambiente inicial: " + AMBIENTE_INICIAL);
+        if (!nomesAmbientes.contains(ambienteInicial)) {
+            throw new IllegalArgumentException("A lista deve incluir o ambiente inicial: " + ambienteInicial);
         }
 
         List<String> ambientesSorteados = new ArrayList<String>(nomesAmbientes);
@@ -32,7 +49,7 @@ public class SorteadorGabarito {
         String ambienteTesouro = ambientesSorteados.get(0);
 
         List<String> ambientesDeItens = new ArrayList<String>(nomesAmbientes);
-        ambientesDeItens.remove(AMBIENTE_INICIAL);
+        ambientesDeItens.remove(ambienteInicial);
         ambientesDeItens.remove(ambienteTesouro);
         if (ambientesDeItens.size() < 3) {
             throw new IllegalArgumentException(

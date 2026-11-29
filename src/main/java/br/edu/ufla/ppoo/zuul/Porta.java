@@ -19,7 +19,7 @@ public final class Porta {
      * @param ladoA ambiente em um lado da porta
      * @param ladoB ambiente no outro lado da porta
      * @throws NullPointerException se algum argumento for nulo
-     * @throws IllegalArgumentException se o identificador estiver vazio
+     * @throws IllegalArgumentException se o identificador estiver vazio ou os lados forem iguais
      */
     public Porta(String id, Ambiente ladoA, Ambiente ladoB) {
         Objects.requireNonNull(id, "O identificador é obrigatório.");
@@ -36,6 +36,7 @@ public final class Porta {
         this.ladoB = ladoB;
     }
 
+    /** {@return identificador estável da passagem física} */
     public String getId() {
         return id;
     }

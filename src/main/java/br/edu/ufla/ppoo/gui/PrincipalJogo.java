@@ -24,11 +24,7 @@ public class PrincipalJogo {
                 controlador.iniciarJogo();
 
                 janela.setVisible(true);
-
             }
-
         });
-
     }
-
 }

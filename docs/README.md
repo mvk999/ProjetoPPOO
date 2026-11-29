@@ -1,6 +1,6 @@
 # Trabalho prático de PPOO
 
-As bases corrigidas podem ser executadas separadamente. A base textual usa o cenário da universidade. A demonstração Swing usa o mapa da casa e anima os 72 percursos direcionais entre os nove ambientes.
+O jogo textual explora a casa mal-assombrada e começa na Sala de TV. A demonstração Swing pode ser executada separadamente e anima os 72 percursos direcionais entre os nove ambientes.
 
 ## Compilar e executar
 
@@ -21,13 +21,13 @@ java -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.zuul.Programa
 java -cp target/trabalho-pratico-1.0-SNAPSHOT.jar br.edu.ufla.ppoo.gui.Principal
 ```
 
-No terminal, digite `ajuda`, `ir sul` e `sair` para experimentar uma sessão. Na demonstração, os percursos avançam automaticamente. Fechar a janela interrompe a sequência. A execução gráfica requer uma sessão com tela. O JAR disponibiliza as duas classes de entrada e inclui as imagens no classpath.
+No terminal, digite `ajuda`, `ir norte` e `sair` para experimentar uma sessão. O programa grava `gabarito.txt` no diretório corrente antes de aceitar comandos. Na demonstração, os percursos avançam automaticamente. Fechar a janela interrompe a sequência. A execução gráfica requer uma sessão com tela. O JAR inclui as duas classes de entrada, as imagens e o cenário textual padrão.
 
 ## Contratos para a integração
 
 | Classe ou método | Contrato da base corrigida |
 | --- | --- |
-| `zuul.Programa` | `main` conecta os fluxos padrão a `executar(BufferedReader, PrintStream, PrintStream)`. Cada chamada inicia um jogo. A sessão termina com `sair` sem argumento, fim de entrada ou falha de leitura. Uma falha de leitura é informada no fluxo de diagnóstico. Os fluxos permanecem abertos e o chamador pode continuar lendo as linhas posteriores a `sair`. |
+| `zuul.Programa` | `main` conecta os fluxos padrão a `executar(BufferedReader, PrintStream, PrintStream)`. O jogo inicia após a leitura da casa e a gravação do gabarito. A leitura de comandos para em vitória, derrota, `sair` sem argumento, fim da entrada ou falha de leitura. Os diagnósticos vão para o fluxo de erros. Os fluxos permanecem abertos, inclusive quando a inicialização falha. |
 | `zuul.Analisador` e `Comando` | `interpretar(String)` recebe uma linha, distingue maiúsculas de minúsculas e preserva o argumento completo. A entrada vazia ou uma palavra fora do vocabulário produz um comando desconhecido. O resultado é imutável. A mesma lista de palavras alimenta o reconhecimento e a ajuda. |
 | `zuul.Ambiente` e `Jogo` | Cada ambiente cadastra suas saídas por nome, em ordem de inserção. A volta precisa ser cadastrada no destino. `consultarSaida` devolve `null` para uma saída ausente, e `listarSaidas` devolve uma cópia imutável. `Jogo` descreve o ambiente inicial e cada chegada pela mesma rotina. Uma tentativa inválida preserva o ambiente atual. |
 | `gui.Posicao` e `Mapa` | `Posicao` é imutável e possui igualdade e hash por coordenadas. A grade usa colunas e linhas a partir de zero. `Mapa` copia paredes e letreiros, valida os limites e expõe coleções imutáveis. |
@@ -37,14 +37,27 @@ No terminal, digite `ajuda`, `ir sul` e `sair` para experimentar uma sessão. Na
 
 Os fontes ativos estão em `src/main/java/br/edu/ufla/ppoo/{zuul,gui}`. As imagens usadas pela demonstração estão em `src/main/resources/Imagens`. As cópias em [bases-originais](bases-originais) servem para comparação e ficam fora da compilação.
 
-O [enunciado](enunciado/Trabalho%20Pratico.pdf) define a entrega. O [SVG v6](diagrama-uml-corrigido-v6.txt) orienta a integração para a GUI final. Nessa integração, o controlador recebe os comandos, aplica as regras do jogo, apresenta o resultado e anima os deslocamentos autorizados. A configuração em arquivo, o gabarito e as novas regras da casa pertencem à extensão e à integração do grupo.
+O enunciado define a entrega e o SVG v6 orienta a integração gráfica. Nessa integração, o controlador recebe os comandos, aplica as regras do jogo, apresenta o resultado e anima os deslocamentos autorizados. [Enunciado](enunciado/Trabalho%20Pratico.pdf) · [UML v6](diagrama-uml-corrigido-v6.txt)
+
+### Formato de `casa.txt`
+
+O núcleo carrega o cenário padrão do classpath. O arquivo UTF-8 usa quatro seções.
+
+| Seção | Conteúdo |
+| --- | --- |
+| `[mapa]` | Uma linha por linha da grade. `#` representa parede, `.` representa piso e os demais caracteres formam letreiros. |
+| `[ambientes]` | Um registro `id;nome;coluna;linha` por cômodo. Colunas e linhas começam em zero. |
+| `[portas]` | Um registro `id;ambienteA;direcaoA;ambienteB;direcaoB` por passagem física. A ordem dos registros determina a ordem das saídas apresentadas. |
+| `[inicio]` | ID do cômodo inicial. No cenário padrão é `sala-tv`, na coluna 4 e linha 14. |
+
+Os IDs e as coordenadas estão no próprio arquivo. Conforme o UML v6, `CarregadorConfiguracao.carregar(String)` lê um arquivo e devolve uma `ConfiguracaoJogo`. Para o recurso padrão do JAR, use `new CarregadorConfiguracao().carregarPadrao()`. A integração gráfica pode usar `getGrade()` para montar as paredes e os letreiros de `Mapa`, `getComodos()` para consultar as coordenadas por ID e `getInicio()` para localizar a posição inicial. A demonstração Swing ainda usa sua planta interna. [casa.txt](../src/main/resources/casa.txt)
 
 ## Testes das correções
 
-O caso `CorrecaoPontaAPontaTest` cobre as oito etapas em uma execução. Ele verifica uma sessão textual com ajuda e deslocamentos válidos e inválidos, a reutilização dos fluxos, a igualdade das coordenadas usadas pelo mapa, o desvio mínimo do A*, o percurso vazio e a pintura inicial e final da animação. A pintura é feita em memória e funciona sem uma janela.
+O caso `CorrecaoPontaAPontaTest` verifica uma sessão textual, a reutilização dos fluxos, as coordenadas, o desvio mínimo do A*, o percurso vazio e a pintura da animação em memória. `ProgramaPontaAPontaTest` verifica o limite de tentativas, a coleta e o uso da chave, a vitória, o gabarito e as falhas de inicialização.
 
 ```text
-mvn -Dtest=CorrecaoPontaAPontaTest test
+mvn "-Dtest=CorrecaoPontaAPontaTest,ProgramaPontaAPontaTest" test
 ```
 
 Em uma sessão com tela, habilite também os testes que abrem, fecham e interrompem a janela real.

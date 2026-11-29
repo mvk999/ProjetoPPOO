@@ -1,12 +1,16 @@
 package br.edu.ufla.ppoo.gui;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 
 import br.edu.ufla.ppoo.zuul.Analisador;
 import br.edu.ufla.ppoo.zuul.Comando;
+import br.edu.ufla.ppoo.zuul.EstadoPartida;
 import br.edu.ufla.ppoo.zuul.Jogo;
+import br.edu.ufla.ppoo.zuul.ResultadoAcao;
 
 public class ControladorGUI {
 
@@ -14,28 +18,74 @@ public class ControladorGUI {
     private final Jogo jogo;
     private final Analisador analisador;
 
-    private final ByteArrayOutputStream buffer;
-    private final PrintStream saida;
+    private final HeuristicaAEstrela busca;
+    private final AnimacaoMapa animacao;
+    private final Map<String, Posicao> posicoes;
+
+    private boolean partidaEncerrada;
+    private boolean animacaoEmAndamento;
 
     public ControladorGUI(JanelaSimulacao janela) {
 
         this.janela = janela;
+        this.jogo = new Jogo();
+        this.analisador = new Analisador();
 
-        buffer = new ByteArrayOutputStream();
-        saida = new PrintStream(buffer);
+        this.busca = new HeuristicaAEstrela(
+            CenarioDemonstracao.mapa()
+        );
 
-        jogo = new Jogo(saida);
-        analisador = new Analisador();
+        this.posicoes = CenarioDemonstracao.posicoesPorId();
 
+        this.partidaEncerrada = false;
+        this.animacaoEmAndamento = false;
+
+        Consumer<Posicao> exibidor = new Consumer<Posicao>() {
+
+            @Override
+            public void accept(Posicao posicao) {
+                ControladorGUI.this.janela.exibirPosicao(posicao);
+            }
+
+        };
+
+        this.animacao = new AnimacaoMapa(exibidor);
+
+        this.animacao.registrarOuvinteFim(new ActionListener() {
+
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+
+                animacaoEmAndamento = false;
+
+                if (!partidaEncerrada) {
+                    janela.definirComandosHabilitados(true);
+                }
+            }
+
+        });
     }
 
     public void iniciarJogo() {
-        jogo.iniciar();
-        atualizarMensagens();
-        atualizarInformacoes();
+
+        ResultadoAcao resultado = jogo.iniciar();
+
+        atualizarInformacoes(resultado);
+        apresentarMensagens(resultado);
+
+        Posicao posicaoInicial = posicoes.get(resultado.ambienteId());
+
+        if (posicaoInicial != null) {
+            janela.exibirPosicao(posicaoInicial);
+        }
     }
 
     public void processarComando(String texto) {
+
+        if (partidaEncerrada || animacaoEmAndamento) {
+            return;
+        }
+
         if (texto == null || texto.trim().isEmpty()) {
             return;
         }
@@ -43,68 +93,93 @@ public class ControladorGUI {
         Comando comando = analisador.interpretar(texto);
 
         if ("ajuda".equals(comando.getPalavraDeComando())) {
+
             janela.adicionarMensagem(
                 "Comandos disponíveis: " + analisador.consultarAjuda()
             );
-        } else {
-            boolean encerrou = jogo.processarComando(comando);
-            if (encerrou) {
-                janela.adicionarMensagem("A partida foi encerrada.");
-            }
+
+            return;
         }
-        atualizarMensagens();
-        atualizarInformacoes();
+
+        ResultadoAcao resultado = jogo.processarComando(comando);
+
+        apresentarMensagens(resultado);
+        atualizarInformacoes(resultado);
+        verificarEncerramento(resultado.estado());
+
+        if (resultado.houveMovimento()) {
+            movimentarPersonagem(resultado);
+        }
     }
 
-    private void atualizarMensagens() {
-        saida.flush();
-        String mensagens = buffer.toString();
-        if (!mensagens.isEmpty()) {
-            janela.adicionarMensagem(mensagens);
+    private void apresentarMensagens(ResultadoAcao resultado) {
+
+        for (String mensagem : resultado.mensagens()) {
+            janela.adicionarMensagem(mensagem);
         }
-        buffer.reset();
     }
 
-    private void atualizarInformacoes() {
+    private void atualizarInformacoes(ResultadoAcao resultado) {
+
         janela.atualizarTentativas(
-            jogo.getTentativasRestantes()
+            resultado.tentativasRestantes()
         );
+
         janela.atualizarDurabilidadeChave(
-            jogo.getDurabilidadeChaveMestra()
+            resultado.durabilidadeChave()
         );
-    }
 
-    private Posicao consultarPosicao(String idAmbiente) {
-        switch (idAmbiente) {
-            case "quarto-1":
-                return new Posicao(4, 2);
-            case "quarto-2":
-                return new Posicao(16, 2);
-            case "lavabo":
-                return new Posicao(4, 6);
-            case "banheiro":
-                return new Posicao(16, 6);
-            case "sala-jantar":
-                return new Posicao(4, 10);
-            case "cozinha":
-                return new Posicao(16, 10);
-            case "sala-tv":
-                return new Posicao(4, 14);
-            case "area-servico":
-                return new Posicao(16, 14);
-            case "corredor":
-                return new Posicao(9, 6);
-            default:
-                return null;
-        }
-    }
-
-    private void atualizarDicas() {
-        List<String> dicas = jogo.getDicasEncontradas();
         janela.limparDicas();
-        for (String dica : dicas) {
+
+        for (String dica : resultado.dicasEncontradas()) {
             janela.adicionarDica(dica);
         }
+    }
+
+    private void verificarEncerramento(EstadoPartida estado) {
+
+        if (estado == EstadoPartida.VITORIA
+                || estado == EstadoPartida.DERROTA
+                || estado == EstadoPartida.ENCERRADA) {
+
+            partidaEncerrada = true;
+
+            janela.definirComandosHabilitados(false);
+
+            janela.exibirEstado(estado.toString());
+        }
+    }
+
+    private void movimentarPersonagem(ResultadoAcao resultado) {
+
+        Posicao origem = posicoes.get(resultado.origemId());
+        Posicao destino = posicoes.get(resultado.ambienteId());
+
+        if (origem == null || destino == null) {
+
+            janela.adicionarMensagem(
+                "Não foi possível localizar a posição do ambiente no mapa."
+            );
+
+            return;
+        }
+
+        List<Posicao> caminho = busca.encontrarCaminho(origem, destino);
+
+        if (caminho.isEmpty()) {
+
+            janela.adicionarMensagem(
+                "Não foi possível encontrar um caminho no mapa."
+            );
+
+            return;
+        }
+
+        animacaoEmAndamento = true;
+
+        janela.definirComandosHabilitados(false);
+
+        animacao.animar(caminho);
     }
 
 }

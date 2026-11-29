@@ -161,6 +161,14 @@ public final class JanelaSimulacao extends JFrame {
         this.controlador = controlador;
     }
 
+    public void definirComandosHabilitados(boolean habilitado) {
+        campoComando.setEnabled(habilitado);
+    }
+
+    public void exibirEstado(String estado) {
+        adicionarMensagem("Estado da partida: " + estado);
+    }
+
     public void adicionarMensagem(String mensagem) {
         areaMensagens.append(mensagem);
 
