@@ -28,11 +28,11 @@ class JogoNavegacaoTest {
     private static final String SALA_JANTAR = "Voce esta em Sala de Jantar";
     private static final String CORREDOR = "Voce esta em Corredor";
     private static final String COZINHA = "Voce esta em Cozinha";
-    private static final String SAIDAS_TV = "Saídas: norte → Sala de Jantar";
-    private static final String SAIDAS_JANTAR = "Saídas: sul → Sala de TV, leste → Corredor";
-    private static final String SAIDAS_CORREDOR = "Saídas: noroeste → Quarto 1, nordeste → Quarto 2, "
-            + "oeste → WC 1, leste → WC 2, sudoeste → Sala de Jantar, sudeste → Cozinha";
-    private static final String SAIDAS_COZINHA = "Saídas: sul → Área de Serviço, oeste → Corredor";
+    private static final String SAIDAS_TV = "Saídas: norte -> Sala de Jantar";
+    private static final String SAIDAS_JANTAR = "Saídas: sul -> Sala de TV, leste -> Corredor";
+    private static final String SAIDAS_CORREDOR = "Saídas: noroeste -> Quarto 1, nordeste -> Quarto 2, "
+            + "oeste -> WC 1, leste -> WC 2, sudoeste -> Sala de Jantar, sudeste -> Cozinha";
+    private static final String SAIDAS_COZINHA = "Saídas: sul -> Área de Serviço, oeste -> Corredor";
     private static final String SEM_PASSAGEM = "Nao ha passagem!";
     private static final String ENCERRAMENTO = "Obrigado por explorar a casa mal-assombrada. Ate mais!";
 
@@ -60,15 +60,15 @@ class JogoNavegacaoTest {
         assertEquals(List.<String>of(
                 SALA_TV, SAIDAS_TV, SALA_JANTAR, SAIDAS_JANTAR,
                 CORREDOR, SAIDAS_CORREDOR,
-                "Voce esta em Quarto 1", "Saídas: leste → Corredor", CORREDOR, SAIDAS_CORREDOR,
+                "Voce esta em Quarto 1", "Saídas: leste -> Corredor", CORREDOR, SAIDAS_CORREDOR,
                 "Voce encontrou uma dica: O tesouro não está no(a) Corredor.",
                 "Pista extra: o tesouro está na metade esquerda da planta.",
-                "Voce esta em Quarto 2", "Saídas: oeste → Corredor", CORREDOR, SAIDAS_CORREDOR,
-                "Voce esta em WC 1", "Saídas: leste → Corredor", CORREDOR, SAIDAS_CORREDOR,
-                "Voce esta em WC 2", "Saídas: oeste → Corredor", CORREDOR, SAIDAS_CORREDOR,
+                "Voce esta em Quarto 2", "Saídas: oeste -> Corredor", CORREDOR, SAIDAS_CORREDOR,
+                "Voce esta em WC 1", "Saídas: leste -> Corredor", CORREDOR, SAIDAS_CORREDOR,
+                "Voce esta em WC 2", "Saídas: oeste -> Corredor", CORREDOR, SAIDAS_CORREDOR,
                 COZINHA, SAIDAS_COZINHA,
                 "Voce encontrou uma dica: O tesouro não está no(a) Cozinha.",
-                "Voce esta em Área de Serviço", "Saídas: norte → Cozinha",
+                "Voce esta em Área de Serviço", "Saídas: norte -> Cozinha",
                 COZINHA, SAIDAS_COZINHA, CORREDOR, SAIDAS_CORREDOR,
                 SALA_JANTAR, SAIDAS_JANTAR, SALA_TV, SAIDAS_TV, ENCERRAMENTO), eventos);
         List<String> contadores = consultarContadores();
