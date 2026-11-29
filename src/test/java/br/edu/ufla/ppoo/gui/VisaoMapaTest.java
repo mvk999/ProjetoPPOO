@@ -97,6 +97,8 @@ class VisaoMapaTest {
                 assertFalse(Arrays.equals(pixels(semPortasPintadas, LIVRE), pixels(comPortas, LIVRE)));
                 assertEquals(Color.WHITE.getRGB(), comPortas.getRGB(xLivre + 20, 10));
                 assertEquals(Color.WHITE.getRGB(), comPortas.getRGB(xLetreiro + 36, 4));
+                assertEquals(new Color(139, 90, 43).getRGB(), comPortas.getRGB(xLetreiro + 36, 20));
+                assertEquals(new Color(139, 90, 43).getRGB(), comPortas.getRGB(xLivre + 20, 20));
 
                 visao.atualizarPosicao(LETREIRO);
                 assertFalse(Arrays.equals(pixels(comPortas, LETREIRO), pixels(pintar(visao), LETREIRO)));

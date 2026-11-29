@@ -27,6 +27,8 @@ final class VisaoMapa extends JPanel {
     private static final int COMPRIMENTO_PORTA = 28;
     private static final int ESPESSURA_PORTA = 8;
     private static final Color COR_FUNDO = Color.WHITE;
+    private static final Color COR_PORTA = new Color(139, 90, 43);
+    private static final Color CONTORNO_PORTA = new Color(83, 53, 26);
     private static final Font FONTE_LETREIROS = new Font("Arial", Font.BOLD, 30);
 
     private final Mapa mapa;
@@ -115,7 +117,7 @@ final class VisaoMapa extends JPanel {
                 desenharNaCelula(quadro, tijolo, parede);
             }
             if (!mapa.getPortas().isEmpty()) {
-                desenharPortas(quadro, mapa, carregarImagem("/Imagens/porta.png"));
+                desenharPortas(quadro, mapa);
             }
             quadro.setColor(Color.BLACK);
             quadro.setFont(FONTE_LETREIROS);
@@ -134,16 +136,15 @@ final class VisaoMapa extends JPanel {
      *
      * @param quadro superfície em que as portas serão desenhadas
      * @param mapa posições e orientações das portas da planta
-     * @param imagem imagem usada para representar as portas
      */
-    private static void desenharPortas(Graphics2D quadro, Mapa mapa, BufferedImage imagem) {
+    private static void desenharPortas(Graphics2D quadro, Mapa mapa) {
         for (Map.Entry<Posicao, OrientacaoPorta> porta : mapa.getPortas().entrySet()) {
             Posicao posicao = porta.getKey();
             int x = posicao.getX() * TAMANHO_CELULA;
             int y = posicao.getY() * TAMANHO_CELULA;
             if (porta.getValue() == OrientacaoPorta.HORIZONTAL) {
-                quadro.drawImage(imagem, x + (TAMANHO_CELULA - COMPRIMENTO_PORTA) / 2,
-                        y + (TAMANHO_CELULA - ESPESSURA_PORTA) / 2, COMPRIMENTO_PORTA, ESPESSURA_PORTA, null);
+                desenharPorta(quadro, x + (TAMANHO_CELULA - COMPRIMENTO_PORTA) / 2,
+                        y + (TAMANHO_CELULA - ESPESSURA_PORTA) / 2, COMPRIMENTO_PORTA, ESPESSURA_PORTA);
             } else {
                 // Encosta a porta na lateral quando há uma letra na mesma célula.
                 int deslocamentoX;
@@ -152,17 +153,17 @@ final class VisaoMapa extends JPanel {
                 } else {
                     deslocamentoX = (TAMANHO_CELULA - ESPESSURA_PORTA) / 2;
                 }
-                Graphics2D portaVertical = (Graphics2D) quadro.create();
-                try {
-                    portaVertical.translate(x + deslocamentoX + ESPESSURA_PORTA,
-                            y + (TAMANHO_CELULA - COMPRIMENTO_PORTA) / 2);
-                    portaVertical.rotate(Math.PI / 2);
-                    portaVertical.drawImage(imagem, 0, 0, COMPRIMENTO_PORTA, ESPESSURA_PORTA, null);
-                } finally {
-                    portaVertical.dispose();
-                }
+                desenharPorta(quadro, x + deslocamentoX,
+                        y + (TAMANHO_CELULA - COMPRIMENTO_PORTA) / 2, ESPESSURA_PORTA, COMPRIMENTO_PORTA);
             }
         }
+    }
+
+    private static void desenharPorta(Graphics2D quadro, int x, int y, int largura, int altura) {
+        quadro.setColor(COR_PORTA);
+        quadro.fillRect(x, y, largura, altura);
+        quadro.setColor(CONTORNO_PORTA);
+        quadro.drawRect(x, y, largura - 1, altura - 1);
     }
 
     /**
