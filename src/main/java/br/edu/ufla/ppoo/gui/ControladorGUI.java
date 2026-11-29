@@ -92,9 +92,11 @@ public class ControladorGUI {
 
                 animacaoEmAndamento = false;
 
-                janela.definirComandosHabilitados(true);
                 if (partidaEncerrada) {
+                    janela.definirComandosHabilitados(false);
                     janela.definirNovaPartidaHabilitada(true);
+                } else {
+                    janela.definirComandosHabilitados(true);
                 }
             }
 
@@ -248,7 +250,7 @@ public class ControladorGUI {
 
             janela.exibirEstado(estado.toString());
             if (!animacaoEmAndamento) {
-                janela.definirComandosHabilitados(true);
+                janela.definirComandosHabilitados(false);
                 janela.definirNovaPartidaHabilitada(true);
             }
         }
