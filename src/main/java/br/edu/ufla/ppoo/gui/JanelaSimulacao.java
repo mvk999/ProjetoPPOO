@@ -15,6 +15,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 
 /**
  * Exibe a visão do mapa em uma janela da demonstração.
@@ -163,6 +164,14 @@ public final class JanelaSimulacao extends JFrame {
 
     public void definirComandosHabilitados(boolean habilitado) {
         campoComando.setEnabled(habilitado);
+        if (habilitado) {
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    campoComando.requestFocusInWindow();
+                }
+            });
+        }
     }
 
     public void exibirEstado(String estado) {
