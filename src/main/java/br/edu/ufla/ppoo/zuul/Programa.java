@@ -72,7 +72,7 @@ public final class Programa {
             return;
         }
 
-        Analisador analisador = new Analisador();
+        Analisador analisador = new Analisador(false);
 
         jogo.iniciar();
         try {

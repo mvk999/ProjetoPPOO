@@ -17,15 +17,27 @@ public final class Analisador {
     private final Map<String, String> vocabulario;
 
     /**
-     * Cria um analisador com o vocabulário de comandos da base.
+     * Cria um analisador com todos os comandos, incluindo o reinício pela GUI.
      */
     public Analisador() {
+        this(true);
+    }
+
+    /**
+     * Prepara o vocabulário de acordo com os recursos do ponto de entrada.
+     *
+     * @param permiteReiniciar indica se o ponto de entrada aceita o comando de reinício
+     */
+    Analisador(boolean permiteReiniciar) {
         Map<String, String> comandos = new LinkedHashMap<String, String>();
         comandos.put(Comando.IR, Comando.IR);
         comandos.put(Comando.CHAVE, Comando.CHAVE);
         comandos.put(Comando.SAIR, Comando.SAIR);
         comandos.put(Comando.AJUDA, Comando.AJUDA);
         comandos.put(Comando.CAVAR, Comando.CAVAR);
+        if (permiteReiniciar) {
+            comandos.put(Comando.REINICIAR, Comando.REINICIAR);
+        }
         vocabulario = Collections.<String, String>unmodifiableMap(comandos);
     }
 

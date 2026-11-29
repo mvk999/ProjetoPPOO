@@ -20,13 +20,21 @@ class AnalisadorTest {
     @Test
     void ajudaListaTodosOsComandosDaBaseSemAnunciarPalavrasInvalidas() {
         List<String> anunciados = Arrays.<String>asList(analisador.consultarAjuda().split(" "));
-        assertEquals(List.<String>of("ir", "chave", "sair", "ajuda", "cavar"), anunciados);
+        assertEquals(List.<String>of("ir", "chave", "sair", "ajuda", "cavar", "reiniciar"), anunciados);
 
         for (String palavra : anunciados) {
             Comando comando = analisador.interpretar(palavra);
             assertFalse(comando.ehDesconhecido(), palavra);
             assertEquals(palavra, comando.getPalavraDeComando());
         }
+    }
+
+    @Test
+    void terminalOmiteComandoDeReinicioDaAjuda() {
+        Analisador analisadorTerminal = new Analisador(false);
+
+        assertEquals("ir chave sair ajuda cavar", analisadorTerminal.consultarAjuda());
+        assertTrue(analisadorTerminal.interpretar("reiniciar").ehDesconhecido());
     }
 
     @Test

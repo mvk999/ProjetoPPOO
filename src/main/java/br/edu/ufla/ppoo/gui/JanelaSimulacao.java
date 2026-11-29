@@ -8,6 +8,7 @@ import java.awt.Font;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -23,6 +24,7 @@ import javax.swing.SwingUtilities;
  */
 public final class JanelaSimulacao extends JFrame {
     private static final long serialVersionUID = 1L;
+    private static final String CHAVE_NAO_ENCONTRADA = "--";
 
     private ControladorGUI controlador;
 
@@ -37,6 +39,8 @@ public final class JanelaSimulacao extends JFrame {
     private JTextArea areaDicas;
     private JTextArea areaMensagens;
     private JTextField campoComando;
+    /** Botão que permite iniciar outro jogo após o fim da partida. */
+    private JButton botaoNovaPartida;
 
     /**
      * Configura a janela na thread de eventos do Swing.
@@ -55,10 +59,10 @@ public final class JanelaSimulacao extends JFrame {
         
 
         rotuloNumTentativasRestantes = new JLabel("Nº de Tentativas Restantes:");
-        numTentativasRestantes = new JLabel(""); // exemplo
+        numTentativasRestantes = new JLabel("");
 
         rotuloDurabilidadeChaveMestra = new JLabel("Durabilidade da Chave Mestra:");
-        durabilidadeChaveMestra = new JLabel("--"); // exemplo 
+        durabilidadeChaveMestra = new JLabel(CHAVE_NAO_ENCONTRADA);
 
         rotuloNumTentativasRestantes.setFont(new Font("Arial", Font.PLAIN, 16));
         numTentativasRestantes.setFont(new Font("Arial", Font.PLAIN, 16));
@@ -118,6 +122,19 @@ public final class JanelaSimulacao extends JFrame {
         JLabel indicadorComando = new JLabel(">");
 
         campoComando = new JTextField();
+        botaoNovaPartida = new JButton("Nova partida");
+        botaoNovaPartida.setEnabled(false);
+        botaoNovaPartida.addActionListener(new ActionListener() {
+            /**
+             * Solicita uma nova partida ao controlador.
+             *
+             * @param evento clique no botão de nova partida
+             */
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+                controlador.reiniciarPartida();
+            }
+        });
 
         campoComando.addActionListener(new ActionListener() {
             @Override
@@ -130,6 +147,7 @@ public final class JanelaSimulacao extends JFrame {
 
         painelComando.add(indicadorComando, BorderLayout.WEST);
         painelComando.add(campoComando, BorderLayout.CENTER);
+        painelComando.add(botaoNovaPartida, BorderLayout.EAST);
 
         painelInf.add(painelComando, BorderLayout.SOUTH);
 
@@ -168,6 +186,15 @@ public final class JanelaSimulacao extends JFrame {
         }
     }
 
+    /**
+     * Ativa ou bloqueia o botão de nova partida.
+     *
+     * @param habilitada {@code true} para permitir o clique
+     */
+    public void definirNovaPartidaHabilitada(boolean habilitada) {
+        botaoNovaPartida.setEnabled(habilitada);
+    }
+
     public void exibirEstado(String estado) {
         adicionarMensagem("Estado da partida: " + estado);
     }
@@ -182,12 +209,22 @@ public final class JanelaSimulacao extends JFrame {
         areaMensagens.setCaretPosition(areaMensagens.getDocument().getLength());
     }
 
+    /** Limpa o histórico para mostrar as mensagens da nova partida. */
+    public void limparMensagens() {
+        areaMensagens.setText("");
+    }
+
     public void atualizarTentativas(int tentativas) {
         numTentativasRestantes.setText("" + tentativas);
     }
 
     public void atualizarDurabilidadeChave(int durabilidade) {
         durabilidadeChaveMestra.setText("" + durabilidade);
+    }
+
+    /** Mostra traços enquanto o jogador ainda não encontrou a chave. */
+    void limparDurabilidadeChave() {
+        durabilidadeChaveMestra.setText(CHAVE_NAO_ENCONTRADA);
     }
 
     public void adicionarDica(String dica) {

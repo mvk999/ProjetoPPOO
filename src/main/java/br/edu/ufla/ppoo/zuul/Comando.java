@@ -17,6 +17,8 @@ public final class Comando {
     static final String AJUDA = "ajuda";
     /** Palavra que solicita que o jogo procure o tesouro. */
     static final String CAVAR = "cavar";
+    /** Palavra que solicita que o jogo recomece. */
+    static final String REINICIAR = "reiniciar";
 
     private final String palavra;
     private final String argumento;
