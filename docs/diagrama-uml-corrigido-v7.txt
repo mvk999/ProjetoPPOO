@@ -1,0 +1,650 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="pt-BR"
+     width="2530" height="1680" viewBox="0 0 2530 1680"
+     role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">World of Zuul · Diagrama de classes v7</title>
+  <desc id="descricao">Arquitetura final planejada do ProjetoPPOO. A configuração da casa é compartilhada pelo jogo e pelo mapa. O sorteador produz o gabarito da partida. O controlador planejado liga comandos da janela ao jogo e anima os deslocamentos autorizados.</desc>
+  <defs>
+    <style>
+      .fundo { fill: #f8fafc; }
+      .titulo { fill: #152639; font: 700 37px sans-serif; }
+      .subtitulo { fill: #40586a; font: 19px sans-serif; }
+      .versao { fill: #183b55; font: 700 31px sans-serif; }
+      .grupo { fill: #fff; stroke: #bfcdd7; stroke-width: 1.6; }
+      .grupo-cenario { fill: #f2f9f7; }
+      .grupo-zuul { fill: #f6f8fb; }
+      .grupo-gui { fill: #f1f7fa; }
+      .grupo-titulo { fill: #233e50; font: 700 20px sans-serif; }
+      .grupo-pacote { fill: #536b7a; font: 15px sans-serif; }
+      .caixa { fill: #fff; stroke: #8196a6; stroke-width: 1.5; }
+      .cabecalho { fill: #eaf0f6; }
+      .cenario .cabecalho { fill: #dcefe7; }
+      .gui .cabecalho { fill: #e0edf6; }
+      .externo .cabecalho { fill: #eef1f4; }
+      .planejado .caixa { stroke: #245991; stroke-width: 2; stroke-dasharray: 8 5; }
+      .planejado .cabecalho { fill: #e7f1ff; }
+      .divisor { stroke: #a9bac8; stroke-width: 1; }
+      .nome { fill: #192e40; font: 700 19px sans-serif; }
+      .nome-compacto { font-size: 17px; }
+      .membros { fill: #273d4d; font-family: Consolas, "Liberation Mono", monospace; }
+      .membro-planejado { fill: #144e89; }
+      .situacao { fill: #144e89; font: 700 11px sans-serif; letter-spacing: 0.4px; }
+      .ligacao { fill: none; stroke: #536b7e; stroke-width: 1.9; stroke-linejoin: round; }
+      .dependencia, .realizacao { stroke-dasharray: 8 6; }
+      .ligacao-planejada { stroke: #245991; }
+      .rotulo-ligacao { fill: #364f61; font: 14px sans-serif; paint-order: stroke fill; stroke: #f8fafc; stroke-width: 5; stroke-linejoin: round; }
+      .rotulo-planejado { fill: #144e89; }
+      .nota { fill: #fbfdfe; stroke: #bcccd7; stroke-width: 1.4; }
+      .nota-titulo { fill: #233e50; font: 700 17px sans-serif; }
+      .nota-texto { fill: #3d5768; font: 15px sans-serif; }
+      .legenda-fundo { fill: #fff; stroke: #bfcdd7; stroke-width: 1.4; }
+    </style>
+    <marker id="fim-seta" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2 2 L13 7 L2 12" fill="none" stroke="#536b7e" stroke-width="1.8" stroke-linejoin="round"/>
+    </marker>
+    <marker id="fim-seta-planejada" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2 2 L13 7 L2 12" fill="none" stroke="#245991" stroke-width="1.8" stroke-linejoin="round"/>
+    </marker>
+    <marker id="fim-triangulo" markerWidth="17" markerHeight="15" refX="15" refY="7.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2 1.5 L15 7.5 L2 13.5 Z" fill="#fff" stroke="#536b7e" stroke-width="1.6" stroke-linejoin="round"/>
+    </marker>
+    <marker id="fim-triangulo-planejada" markerWidth="17" markerHeight="15" refX="15" refY="7.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2 1.5 L15 7.5 L2 13.5 Z" fill="#fff" stroke="#245991" stroke-width="1.6" stroke-linejoin="round"/>
+    </marker>
+    <marker id="inicio-losango" markerWidth="18" markerHeight="16" refX="2" refY="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M2 8 L9 3 L16 8 L9 13 Z" fill="#536b7e" stroke="#536b7e" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect class="fundo" width="2530" height="1680"/>
+  <text x="42" y="59" class="titulo">World of Zuul · Diagrama de classes</text>
+  <text x="44" y="91" class="subtitulo">Arquitetura final planejada · ProjetoPPOO</text>
+  <text x="2484" y="59" text-anchor="end" class="versao">v7</text>
+
+  <g id="pacotes">
+    <g id="pacote-cenario">
+      <rect x="42" y="270" width="588" height="700" rx="14" class="grupo grupo-cenario"/>
+      <text x="66" y="306" class="grupo-titulo">Cenário</text>
+      <text x="606" y="305" class="grupo-pacote" text-anchor="end">br.edu.ufla.ppoo.cenario</text>
+    </g>
+    <g id="pacote-zuul">
+      <rect x="660" y="270" width="880" height="1230" rx="14" class="grupo grupo-zuul"/>
+      <text x="684" y="306" class="grupo-titulo">Regras da partida</text>
+      <text x="1516" y="305" class="grupo-pacote" text-anchor="end">br.edu.ufla.ppoo.zuul</text>
+    </g>
+    <g id="pacote-gui">
+      <rect x="1580" y="270" width="907" height="1230" rx="14" class="grupo grupo-gui"/>
+      <text x="1604" y="306" class="grupo-titulo">Interface gráfica e percurso</text>
+      <text x="2463" y="305" class="grupo-pacote" text-anchor="end">br.edu.ufla.ppoo.gui</text>
+    </g>
+  </g>
+
+  <g id="relacoes">
+    <g id="rel-Principal-CarregadorConfiguracao" data-origem="Principal" data-destino="CarregadorConfiguracao" data-tipo="dependencia" data-situacao="planejada">
+      <polyline class="ligacao dependencia ligacao-planejada" points="1090,165 325,165 325,342" marker-end="url(#fim-seta-planejada)"/>
+      <text x="688" y="153" text-anchor="middle" class="rotulo-ligacao rotulo-planejado">carrega a casa</text>
+    </g>
+    <g id="rel-Principal-EscritorGabarito" data-origem="Principal" data-destino="EscritorGabarito" data-tipo="dependencia" data-situacao="planejada">
+      <polyline class="ligacao dependencia ligacao-planejada" points="1340,217 1340,345" marker-end="url(#fim-seta-planejada)"/>
+      <text x="1354" y="320" text-anchor="start" class="rotulo-ligacao rotulo-planejado">grava na abertura</text>
+    </g>
+    <g id="rel-Principal-Jogo" data-origem="Principal" data-destino="Jogo" data-tipo="dependencia" data-situacao="planejada">
+      <polyline class="ligacao dependencia ligacao-planejada" points="1140,217 1140,239 1090,239 1090,485 1337,485 1337,665 1238,665 1238,700" marker-end="url(#fim-seta-planejada)"/>
+      <text x="1351" y="655" text-anchor="start" class="rotulo-ligacao rotulo-planejado">cria a partida</text>
+    </g>
+    <g id="rel-Principal-ControladorJogo" data-origem="Principal" data-destino="ControladorJogo" data-tipo="dependencia" data-situacao="planejada">
+      <polyline class="ligacao dependencia ligacao-planejada" points="1460,165 1780,165 1780,350" marker-end="url(#fim-seta-planejada)"/>
+      <text x="1793" y="320" text-anchor="start" class="rotulo-ligacao rotulo-planejado">liga a entrada gráfica</text>
+    </g>
+    <g id="rel-CarregadorConfiguracao-ConfiguracaoJogo" data-origem="CarregadorConfiguracao" data-destino="ConfiguracaoJogo" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="325,452 325,505" marker-end="url(#fim-seta)"/>
+      <text x="338" y="485" text-anchor="start" class="rotulo-ligacao">produz</text>
+    </g>
+    <g id="rel-ConfiguracaoJogo-Comodo" data-origem="ConfiguracaoJogo" data-destino="Comodo" data-tipo="composicao" data-situacao="existente">
+      <polyline class="ligacao composicao" points="200,642 200,705" marker-start="url(#inicio-losango)"/>
+      <text x="214" y="693" text-anchor="start" class="rotulo-ligacao">1..*</text>
+    </g>
+    <g id="rel-ConfiguracaoJogo-Passagem" data-origem="ConfiguracaoJogo" data-destino="Passagem" data-tipo="composicao" data-situacao="existente">
+      <polyline class="ligacao composicao" points="466,642 466,705" marker-start="url(#inicio-losango)"/>
+      <text x="480" y="693" text-anchor="start" class="rotulo-ligacao">1..*</text>
+    </g>
+    <g id="rel-Jogo-ConfiguracaoJogo" data-origem="Jogo" data-destino="ConfiguracaoJogo" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="890,714 644,714 644,550 555,550" marker-end="url(#fim-seta)"/>
+      <text x="667" y="703" text-anchor="start" class="rotulo-ligacao">monta o cenário</text>
+    </g>
+    <g id="rel-Mapa-ConfiguracaoJogo" data-origem="Mapa" data-destino="ConfiguracaoJogo" data-tipo="dependencia" data-situacao="planejada">
+      <polyline class="ligacao dependencia ligacao-planejada" points="1615,1002 1564,1002 1564,1532 65,1532 65,573 90,573" marker-end="url(#fim-seta-planejada)"/>
+      <text x="1100" y="1518" text-anchor="middle" class="rotulo-ligacao rotulo-planejado">Mapa usa a mesma ConfiguracaoJogo</text>
+    </g>
+    <g id="rel-SorteadorGabarito-ConfiguracaoGabarito" data-origem="SorteadorGabarito" data-destino="ConfiguracaoGabarito" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="950,463 950,525" marker-end="url(#fim-seta)"/>
+      <text x="963" y="501" text-anchor="start" class="rotulo-ligacao">produz</text>
+    </g>
+    <g id="rel-EscritorGabarito-ConfiguracaoGabarito" data-origem="EscritorGabarito" data-destino="ConfiguracaoGabarito" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="1240,463 1240,525" marker-end="url(#fim-seta)"/>
+      <text x="1254" y="501" text-anchor="start" class="rotulo-ligacao">grava</text>
+    </g>
+    <g id="rel-Jogo-SorteadorGabarito" data-origem="Jogo" data-destino="SorteadorGabarito" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="925,700 925,665 746,665 746,463" marker-end="url(#fim-seta)"/>
+      <text x="760" y="653" text-anchor="start" class="rotulo-ligacao">usa o sorteador</text>
+    </g>
+    <g id="rel-Jogo-ConfiguracaoGabarito" data-origem="Jogo" data-destino="ConfiguracaoGabarito" data-tipo="associacao" data-situacao="existente">
+      <polyline class="ligacao associacao" points="1101,700 1101,659" marker-end="url(#fim-seta)"/>
+      <text x="1116" y="684" text-anchor="start" class="rotulo-ligacao">1</text>
+    </g>
+    <g id="rel-Jogo-EstadoPartida" data-origem="Jogo" data-destino="EstadoPartida" data-tipo="associacao" data-situacao="existente">
+      <polyline class="ligacao associacao" points="890,790 859,790" marker-end="url(#fim-seta)"/>
+      <text x="876" y="779" text-anchor="middle" class="rotulo-ligacao">1</text>
+    </g>
+    <g id="rel-Jogo-Jogador" data-origem="Jogo" data-destino="Jogador" data-tipo="composicao" data-situacao="existente">
+      <polyline class="ligacao composicao" points="1124,882 1124,959" marker-start="url(#inicio-losango)"/>
+      <text x="1137" y="948" text-anchor="start" class="rotulo-ligacao">1</text>
+    </g>
+    <g id="rel-Jogo-Ambiente" data-origem="Jogo" data-destino="Ambiente" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="1290,820 1392,820 1392,970" marker-end="url(#fim-seta)"/>
+      <text x="1405" y="850" text-anchor="start" class="rotulo-ligacao">cria ambientes</text>
+    </g>
+    <g id="rel-Jogo-Porta" data-origem="Jogo" data-destino="Porta" data-tipo="composicao" data-situacao="existente">
+      <polyline class="ligacao composicao" points="1290,865 1521,865 1521,1254 1503,1254" marker-start="url(#inicio-losango)"/>
+      <text x="1507" y="1167" text-anchor="end" class="rotulo-ligacao">1..*</text>
+    </g>
+    <g id="rel-Jogo-ResultadoAcao" data-origem="Jogo" data-destino="ResultadoAcao" data-tipo="dependencia" data-situacao="planejada">
+      <polyline class="ligacao dependencia ligacao-planejada" points="966,882 966,1259 944,1259" marker-end="url(#fim-seta-planejada)"/>
+    </g>
+    <g id="rel-Analisador-Comando" data-origem="Analisador" data-destino="Comando" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="823,1042 823,1087" marker-end="url(#fim-seta)"/>
+      <text x="836" y="1070" text-anchor="start" class="rotulo-ligacao">produz</text>
+    </g>
+    <g id="rel-Jogador-Ambiente" data-origem="Jogador" data-destino="Ambiente" data-tipo="associacao" data-situacao="existente">
+      <polyline class="ligacao associacao" points="1225,1020 1283,1020" marker-end="url(#fim-seta)"/>
+      <text x="1271" y="1008" text-anchor="end" class="rotulo-ligacao">1</text>
+    </g>
+    <g id="rel-Ambiente-ItemEncontravel" data-origem="Ambiente" data-destino="ItemEncontravel" data-tipo="associacao" data-situacao="existente">
+      <polyline class="ligacao associacao" points="1283,1100 1260,1100 1260,1209 1230,1209" marker-end="url(#fim-seta)"/>
+      <text x="1259" y="1234" text-anchor="middle" class="rotulo-ligacao">0..*</text>
+    </g>
+    <g id="rel-Ambiente-Porta" data-origem="Ambiente" data-destino="Porta" data-tipo="associacao" data-situacao="existente">
+      <polyline class="ligacao associacao" points="1392,1127 1392,1195"/>
+      <text x="1405" y="1146" text-anchor="start" class="rotulo-ligacao">2 lados</text>
+      <text x="1405" y="1182" text-anchor="start" class="rotulo-ligacao">0..* saídas</text>
+    </g>
+    <g id="rel-Jogador-ChaveMestra" data-origem="Jogador" data-destino="ChaveMestra" data-tipo="associacao" data-situacao="existente">
+      <polyline class="ligacao associacao" points="1205,1107 1205,1124 1238,1124 1238,1340 1163,1340 1163,1365" marker-end="url(#fim-seta)"/>
+      <text x="1176" y="1352" text-anchor="start" class="rotulo-ligacao">0..1</text>
+    </g>
+    <g id="rel-Jogador-ItemEncontravel" data-origem="Jogador" data-destino="ItemEncontravel" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="1034,1107 1034,1178" marker-end="url(#fim-seta)"/>
+      <text x="1048" y="1151" text-anchor="start" class="rotulo-ligacao">coleta</text>
+    </g>
+    <g id="rel-Dica-ItemEncontravel" data-origem="Dica" data-destino="ItemEncontravel" data-tipo="generalizacao" data-situacao="existente">
+      <polyline class="ligacao generalizacao" points="814,1365 814,1346 1015,1346 1015,1287" marker-end="url(#fim-triangulo)"/>
+    </g>
+    <g id="rel-ChaveMestra-ItemEncontravel" data-origem="ChaveMestra" data-destino="ItemEncontravel" data-tipo="generalizacao" data-situacao="existente">
+      <polyline class="ligacao generalizacao" points="1099,1365 1099,1287" marker-end="url(#fim-triangulo)"/>
+    </g>
+    <g id="rel-ControladorJogo-Jogo" data-origem="ControladorJogo" data-destino="Jogo" data-tipo="associacao" data-situacao="planejada">
+      <polyline class="ligacao associacao ligacao-planejada" points="1615,428 1570,428 1570,751 1290,751" marker-end="url(#fim-seta-planejada)"/>
+      <text x="1415" y="739" text-anchor="middle" class="rotulo-ligacao rotulo-planejado">executa comandos</text>
+    </g>
+    <g id="rel-ControladorJogo-Analisador" data-origem="ControladorJogo" data-destino="Analisador" data-tipo="associacao" data-situacao="planejada">
+      <polyline class="ligacao associacao ligacao-planejada" points="1615,479 1551,479 1551,915 828,915 828,944" marker-end="url(#fim-seta-planejada)"/>
+      <text x="897" y="904" text-anchor="start" class="rotulo-ligacao rotulo-planejado">interpreta a entrada</text>
+    </g>
+    <g id="rel-ControladorJogo-ActionListener" data-origem="ControladorJogo" data-destino="ActionListener" data-tipo="realizacao" data-situacao="planejada">
+      <polyline class="ligacao realizacao ligacao-planejada" points="1725,506 1725,532" marker-end="url(#fim-triangulo-planejada)"/>
+    </g>
+    <g id="rel-ControladorJogo-JanelaSimulacao" data-origem="ControladorJogo" data-destino="JanelaSimulacao" data-tipo="associacao" data-situacao="planejada">
+      <polyline class="ligacao associacao ligacao-planejada" points="1985,407 2085,407" marker-end="url(#fim-seta-planejada)"/>
+    </g>
+    <g id="rel-ControladorJogo-HeuristicaAEstrela" data-origem="ControladorJogo" data-destino="HeuristicaAEstrela" data-tipo="associacao" data-situacao="planejada">
+      <polyline class="ligacao associacao ligacao-planejada" points="1911,506 1911,622" marker-end="url(#fim-seta-planejada)"/>
+      <text x="1925" y="570" text-anchor="start" class="rotulo-ligacao rotulo-planejado">calcula a rota</text>
+    </g>
+    <g id="rel-ControladorJogo-AnimacaoMapa" data-origem="ControladorJogo" data-destino="AnimacaoMapa" data-tipo="associacao" data-situacao="planejada">
+      <polyline class="ligacao associacao ligacao-planejada" points="1985,472 2034,472 2034,648 2085,648" marker-end="url(#fim-seta-planejada)"/>
+    </g>
+    <g id="rel-AnimacaoMapa-JanelaSimulacao" data-origem="AnimacaoMapa" data-destino="JanelaSimulacao" data-tipo="dependencia" data-situacao="planejada">
+      <polyline class="ligacao dependencia ligacao-planejada" points="2175,595 2175,502" marker-end="url(#fim-seta-planejada)"/>
+      <text x="2162" y="558" text-anchor="end" class="rotulo-ligacao rotulo-planejado">exibe quadros</text>
+    </g>
+    <g id="rel-JanelaSimulacao-JFrame" data-origem="JanelaSimulacao" data-destino="JFrame" data-tipo="generalizacao" data-situacao="existente">
+      <polyline class="ligacao generalizacao" points="2339,502 2339,525" marker-end="url(#fim-triangulo)"/>
+    </g>
+    <g id="rel-JanelaSimulacao-VisaoMapa" data-origem="JanelaSimulacao" data-destino="VisaoMapa" data-tipo="composicao" data-situacao="existente">
+      <polyline class="ligacao composicao" points="2420,440 2447,440 2447,929 2420,929" marker-start="url(#inicio-losango)"/>
+    </g>
+    <g id="rel-HeuristicaAEstrela-Mapa" data-origem="HeuristicaAEstrela" data-destino="Mapa" data-tipo="associacao" data-situacao="existente">
+      <polyline class="ligacao associacao" points="1848,756 1848,875" marker-end="url(#fim-seta)"/>
+      <text x="1862" y="819" text-anchor="start" class="rotulo-ligacao">consulta a grade</text>
+    </g>
+    <g id="rel-HeuristicaAEstrela-No" data-origem="HeuristicaAEstrela" data-destino="No" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="1615,694 1598,694 1598,1213 1620,1213" marker-end="url(#fim-seta)"/>
+    </g>
+    <g id="rel-VisaoMapa-Mapa" data-origem="VisaoMapa" data-destino="Mapa" data-tipo="dependencia" data-situacao="existente">
+      <polyline class="ligacao dependencia" points="2085,927 2000,927" marker-end="url(#fim-seta)"/>
+    </g>
+    <g id="rel-VisaoMapa-JPanel" data-origem="VisaoMapa" data-destino="JPanel" data-tipo="generalizacao" data-situacao="existente">
+      <polyline class="ligacao generalizacao" points="2340,1002 2340,1060" marker-end="url(#fim-triangulo)"/>
+    </g>
+    <g id="rel-No-Posicao" data-origem="No" data-destino="Posicao" data-tipo="associacao" data-situacao="existente">
+      <polyline class="ligacao associacao" points="1875,1211 1963,1211" marker-end="url(#fim-seta)"/>
+      <text x="1950" y="1199" text-anchor="end" class="rotulo-ligacao">1</text>
+    </g>
+    <g id="rel-Mapa-Posicao" data-origem="Mapa" data-destino="Posicao" data-tipo="associacao" data-situacao="existente">
+      <polyline class="ligacao associacao" points="1978,1031 1978,1170" marker-end="url(#fim-seta)"/>
+    </g>
+  </g>
+
+  <g id="tipos">
+    <g id="Principal" transform="translate(1090 132)" class="gui" data-pacote="gui" data-situacao="existente-com-integracao-planejada">
+      <rect width="370" height="85" rx="7" class="caixa"/>
+      <path d="M7 1 H363 Q369 1 369 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H369" class="divisor"/>
+      <text x="13" y="24" class="nome">Principal</text>
+      <text x="358" y="23" text-anchor="end" class="situacao">INTEGRAÇÃO PLANEJADA</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">+ main(args: String[]): void</text>
+      </g>
+    </g>
+    <g id="CarregadorConfiguracao" transform="translate(90 342)" class="cenario" data-pacote="cenario" data-situacao="existente">
+      <rect width="465" height="110" rx="7" class="caixa"/>
+      <path d="M7 1 H458 Q464 1 464 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H464" class="divisor"/>
+      <text x="13" y="24" class="nome">CarregadorConfiguracao</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">+ carregar(arquivo: String): ConfiguracaoJogo</text>
+        <text x="13" y="69">+ carregarPadrao(): ConfiguracaoJogo</text>
+      </g>
+    </g>
+    <g id="ConfiguracaoJogo" transform="translate(90 505)" class="cenario" data-pacote="cenario" data-situacao="existente">
+      <rect width="465" height="137" rx="7" class="caixa"/>
+      <path d="M7 1 H458 Q464 1 464 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H464" class="divisor"/>
+      <text x="13" y="24" class="nome">ConfiguracaoJogo</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">«imutável»</text>
+        <text x="13" y="69">− grade: List&lt;String&gt;</text>
+        <text x="13" y="85">− inicio: String</text>
+        <text x="13" y="101">− comodos: List&lt;Comodo&gt;</text>
+        <text x="13" y="117">− passagens: List&lt;Passagem&gt;</text>
+      </g>
+    </g>
+    <g id="Comodo" transform="translate(85 705)" class="cenario" data-pacote="cenario" data-situacao="existente">
+      <rect width="230" height="137" rx="7" class="caixa"/>
+      <path d="M7 1 H223 Q229 1 229 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H229" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">Comodo</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">«record» aninhado</text>
+        <text x="13" y="69">id: String</text>
+        <text x="13" y="85">nome: String</text>
+        <text x="13" y="101">coluna, linha: int</text>
+      </g>
+    </g>
+    <g id="Passagem" transform="translate(345 705)" class="cenario" data-pacote="cenario" data-situacao="existente">
+      <rect width="250" height="160" rx="7" class="caixa"/>
+      <path d="M7 1 H243 Q249 1 249 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H249" class="divisor"/>
+      <text x="13" y="24" class="nome">Passagem</text>
+      <g class="membros" font-size="14.3" xml:space="preserve">
+        <text x="13" y="53">«record» aninhado</text>
+        <text x="13" y="69">id: String</text>
+        <text x="13" y="85">comodoA, comodoB: String</text>
+        <text x="13" y="101">direcaoA, direcaoB: String</text>
+        <text x="13" y="117" class="membro-planejado" data-situacao="planejado">aberturas da porta</text>
+      </g>
+    </g>
+    <g id="SorteadorGabarito" transform="translate(704 345)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="325" height="118" rx="7" class="caixa"/>
+      <path d="M7 1 H318 Q324 1 324 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H324" class="divisor"/>
+      <text x="13" y="24" class="nome">SorteadorGabarito</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">~ sortear(nomes: List&lt;String&gt;,</text>
+        <text x="13" y="69">  ambienteInicial: String):</text>
+        <text x="13" y="85">  ConfiguracaoGabarito</text>
+      </g>
+    </g>
+    <g id="EscritorGabarito" transform="translate(1155 345)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="330" height="118" rx="7" class="caixa"/>
+      <path d="M7 1 H323 Q329 1 329 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H329" class="divisor"/>
+      <text x="13" y="24" class="nome">EscritorGabarito</text>
+      <g class="membros" font-size="13.2" xml:space="preserve">
+        <text x="13" y="53">+ gravar(arquivo: String,</text>
+        <text x="13" y="69">  configuracao: ConfiguracaoGabarito):</text>
+        <text x="13" y="85">  void {throws IOException}</text>
+      </g>
+    </g>
+    <g id="ConfiguracaoGabarito" transform="translate(905 525)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="390" height="134" rx="7" class="caixa"/>
+      <path d="M7 1 H383 Q389 1 389 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H389" class="divisor"/>
+      <text x="13" y="24" class="nome">ConfiguracaoGabarito</text>
+      <g class="membros" font-size="14.7" xml:space="preserve">
+        <text x="13" y="53">«imutável»</text>
+        <text x="13" y="69">− locais do tesouro, das dicas e da chave</text>
+        <text x="13" y="85">− cômodos descartados pelas dicas</text>
+        <text x="13" y="101">− durabilidadeChaveMestra: int</text>
+        <text x="13" y="117">− tentativasIniciais: int</text>
+      </g>
+    </g>
+    <g id="EstadoPartida" transform="translate(704 732)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="155" height="149" rx="7" class="caixa"/>
+      <path d="M7 1 H148 Q154 1 154 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H154" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">EstadoPartida</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">«enumeração»</text>
+        <text x="13" y="69">PREPARADA</text>
+        <text x="13" y="85">EM_ANDAMENTO</text>
+        <text x="13" y="101">VITORIA</text>
+        <text x="13" y="117">DERROTA</text>
+        <text x="13" y="133">ENCERRADA</text>
+      </g>
+    </g>
+    <g id="Jogo" transform="translate(890 700)" class="zuul" data-pacote="zuul" data-situacao="existente-com-integracao-planejada">
+      <rect width="400" height="182" rx="7" class="caixa"/>
+      <path d="M7 1 H393 Q399 1 399 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H399" class="divisor"/>
+      <text x="13" y="24" class="nome">Jogo</text>
+      <text x="388" y="23" text-anchor="end" class="situacao">INTEGRAÇÃO PLANEJADA</text>
+      <g class="membros" font-size="14.1" xml:space="preserve">
+        <text x="13" y="53">− tentativasRestantes: int</text>
+        <text x="13" y="69">− estadoPartida: EstadoPartida</text>
+        <text x="13" y="85">+ consultarGabarito(): ConfiguracaoGabarito</text>
+        <text x="13" y="101" class="membro-planejado" data-situacao="planejado">+ iniciar(): ResultadoAcao</text>
+        <text x="13" y="117" class="membro-planejado" data-situacao="planejado">+ processar(comando: Comando): ResultadoAcao</text>
+      </g>
+    </g>
+    <g id="Analisador" transform="translate(704 944)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="248" height="98" rx="7" class="caixa"/>
+      <path d="M7 1 H241 Q247 1 247 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H247" class="divisor"/>
+      <text x="13" y="24" class="nome">Analisador</text>
+      <g class="membros" font-size="14.1" xml:space="preserve">
+        <text x="13" y="53">+ interpretar(String):</text>
+        <text x="13" y="69">  Comando</text>
+        <text x="13" y="85">+ consultarAjuda(): String</text>
+      </g>
+    </g>
+    <g id="Comando" transform="translate(704 1087)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="250" height="100" rx="7" class="caixa"/>
+      <path d="M7 1 H243 Q249 1 249 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H249" class="divisor"/>
+      <text x="13" y="24" class="nome">Comando</text>
+      <g class="membros" font-size="14.3" xml:space="preserve">
+        <text x="13" y="53">«imutável»</text>
+        <text x="13" y="69">− palavraDeComando: String</text>
+        <text x="13" y="85">− argumento: String</text>
+      </g>
+    </g>
+    <g id="Jogador" transform="translate(995 959)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="230" height="148" rx="7" class="caixa"/>
+      <path d="M7 1 H223 Q229 1 229 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H229" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">Jogador</text>
+      <g class="membros" font-size="13" xml:space="preserve">
+        <text x="13" y="53">− ambienteAtual: Ambiente</text>
+        <text x="13" y="69">− cargaDisponivel: boolean</text>
+        <text x="13" y="85">~ tentarUsarChave():</text>
+        <text x="13" y="101">  boolean</text>
+        <text x="13" y="117">+ consumirCarga(): boolean</text>
+      </g>
+    </g>
+    <g id="Ambiente" transform="translate(1283 970)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="220" height="157" rx="7" class="caixa"/>
+      <path d="M7 1 H213 Q219 1 219 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H219" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">Ambiente</text>
+      <g class="membros" font-size="14" xml:space="preserve">
+        <text x="13" y="53">− id, nome: String</text>
+        <text x="13" y="69">− saidas:</text>
+        <text x="13" y="85">  Map&lt;String, Porta&gt;</text>
+        <text x="13" y="101">+ retirarItens():</text>
+        <text x="13" y="117">  List&lt;ItemEncontravel&gt;</text>
+        <text x="13" y="133">+ recuperarTesouro():</text>
+        <text x="13" y="149">  boolean</text>
+      </g>
+    </g>
+    <g id="Porta" transform="translate(1283 1195)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="220" height="126" rx="7" class="caixa"/>
+      <path d="M7 1 H213 Q219 1 219 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H219" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">Porta</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">− id: String</text>
+        <text x="13" y="69">− emperrada: boolean</text>
+        <text x="13" y="85">+ outroLado(origem:</text>
+        <text x="13" y="101">  Ambiente): Ambiente</text>
+      </g>
+    </g>
+    <g id="ItemEncontravel" transform="translate(975 1178)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="255" height="109" rx="7" class="caixa"/>
+      <path d="M7 1 H248 Q254 1 254 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H254" class="divisor"/>
+      <text x="13" y="24" class="nome">ItemEncontravel</text>
+      <g class="membros" font-size="13.5" xml:space="preserve">
+        <text x="13" y="53">«abstrata»</text>
+        <text x="13" y="69">− descricao: String</text>
+        <text x="13" y="85">+ coletar(jogador: Jogador):</text>
+        <text x="13" y="101">  String {abstract}</text>
+      </g>
+    </g>
+    <g id="Dica" transform="translate(711 1365)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="206" height="85" rx="7" class="caixa"/>
+      <path d="M7 1 H199 Q205 1 205 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H205" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">Dica</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">+ coletar(jogador:</text>
+        <text x="13" y="69">  Jogador): String</text>
+      </g>
+    </g>
+    <g id="ChaveMestra" transform="translate(1006 1365)" class="zuul" data-pacote="zuul" data-situacao="existente">
+      <rect width="220" height="102" rx="7" class="caixa"/>
+      <path d="M7 1 H213 Q219 1 219 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H219" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">ChaveMestra</text>
+      <g class="membros" font-size="13.4" xml:space="preserve">
+        <text x="13" y="53">− durabilidade: int</text>
+        <text x="13" y="69">+ usar(): void</text>
+        <text x="13" y="85">+ funcionando(): boolean</text>
+      </g>
+    </g>
+    <g id="ResultadoAcao" transform="translate(704 1208)" class="zuul planejado" data-pacote="zuul" data-situacao="planejado">
+      <rect width="240" height="123" rx="7" class="caixa"/>
+      <path d="M7 1 H233 Q239 1 239 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H239" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">ResultadoAcao</text>
+      <text x="228" y="23" text-anchor="end" class="situacao">PLANEJADO</text>
+      <g class="membros" font-size="14.8" xml:space="preserve">
+        <text x="13" y="53">«imutável»</text>
+        <text x="13" y="69">mensagens, saídas, dicas</text>
+        <text x="13" y="85">ambienteId, nome, estado</text>
+        <text x="13" y="101">tentativas, durabilidade</text>
+        <text x="13" y="117">origemId, portaId [0..1]</text>
+      </g>
+    </g>
+    <g id="ControladorJogo" transform="translate(1615 350)" class="gui planejado" data-pacote="gui" data-situacao="planejado">
+      <rect width="370" height="156" rx="7" class="caixa"/>
+      <path d="M7 1 H363 Q369 1 369 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H369" class="divisor"/>
+      <text x="13" y="24" class="nome">ControladorJogo</text>
+      <text x="358" y="23" text-anchor="end" class="situacao">PLANEJADO</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">− jogo: Jogo</text>
+        <text x="13" y="69">− analisador: Analisador</text>
+        <text x="13" y="85">+ actionPerformed(ActionEvent): void</text>
+        <text x="13" y="101">+ receberTexto(texto: String): void</text>
+        <text x="13" y="117">~ aoTerminarAnimacao(): void</text>
+      </g>
+    </g>
+    <g id="JanelaSimulacao" transform="translate(2085 350)" class="gui" data-pacote="gui" data-situacao="existente-com-integracao-planejada">
+      <rect width="335" height="152" rx="7" class="caixa"/>
+      <path d="M7 1 H328 Q334 1 334 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H334" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">JanelaSimulacao</text>
+      <text x="323" y="23" text-anchor="end" class="situacao">INTEGRAÇÃO PLANEJADA</text>
+      <g class="membros" font-size="14.6" xml:space="preserve">
+        <text x="13" y="53">− visaoMapa: VisaoMapa</text>
+        <text x="13" y="69" class="membro-planejado" data-situacao="planejado">~ registrarEntrada(ActionListener):</text>
+        <text x="13" y="85" class="membro-planejado" data-situacao="planejado">  void</text>
+        <text x="13" y="101" class="membro-planejado" data-situacao="planejado">~ apresentar(ResultadoAcao): void</text>
+        <text x="13" y="117" class="membro-planejado" data-situacao="planejado">~ habilitarEntrada(boolean): void</text>
+        <text x="13" y="133">~ exibirPosicao(Posicao): void</text>
+      </g>
+    </g>
+    <g id="ActionListener" transform="translate(1615 532)" class="externo" data-pacote="externo" data-situacao="existente">
+      <rect width="220" height="53" rx="7" class="caixa"/>
+      <path d="M7 1 H213 Q219 1 219 7 V29 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 29 H219" class="divisor"/>
+      <text x="13" y="21" class="nome nome-compacto">ActionListener</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="45">«interface Java»</text>
+      </g>
+    </g>
+    <g id="JFrame" transform="translate(2265 525)" class="externo" data-pacote="externo" data-situacao="existente">
+      <rect width="160" height="53" rx="7" class="caixa"/>
+      <path d="M7 1 H153 Q159 1 159 7 V29 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 29 H159" class="divisor"/>
+      <text x="13" y="21" class="nome nome-compacto">JFrame</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="45">«Swing»</text>
+      </g>
+    </g>
+    <g id="HeuristicaAEstrela" transform="translate(1615 622)" class="gui" data-pacote="gui" data-situacao="existente-com-integracao-planejada">
+      <rect width="385" height="134" rx="7" class="caixa"/>
+      <path d="M7 1 H378 Q384 1 384 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H384" class="divisor"/>
+      <text x="13" y="24" class="nome">HeuristicaAEstrela</text>
+      <text x="373" y="23" text-anchor="end" class="situacao">INTEGRAÇÃO PLANEJADA</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">− mapa: Mapa</text>
+        <text x="13" y="69" class="membro-planejado" data-situacao="planejado">+ encontrarCaminho(origem: Posicao,</text>
+        <text x="13" y="85" class="membro-planejado" data-situacao="planejado">  destino: Posicao, portaId: String):</text>
+        <text x="13" y="101" class="membro-planejado" data-situacao="planejado">  List&lt;Posicao&gt;</text>
+      </g>
+    </g>
+    <g id="AnimacaoMapa" transform="translate(2085 595)" class="gui" data-pacote="gui" data-situacao="existente">
+      <rect width="335" height="117" rx="7" class="caixa"/>
+      <path d="M7 1 H328 Q334 1 334 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H334" class="divisor"/>
+      <text x="13" y="24" class="nome">AnimacaoMapa</text>
+      <g class="membros" font-size="13.5" xml:space="preserve">
+        <text x="13" y="53">~ animar(caminho: List&lt;Posicao&gt;): void</text>
+        <text x="13" y="69">~ registrarOuvinteFim(ouvinte:</text>
+        <text x="13" y="85">  ActionListener): void</text>
+        <text x="13" y="101">~ cancelar(): void</text>
+      </g>
+    </g>
+    <g id="Mapa" transform="translate(1615 875)" class="gui" data-pacote="gui" data-situacao="existente-com-integracao-planejada">
+      <rect width="385" height="156" rx="7" class="caixa"/>
+      <path d="M7 1 H378 Q384 1 384 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H384" class="divisor"/>
+      <text x="13" y="24" class="nome">Mapa</text>
+      <text x="373" y="23" text-anchor="end" class="situacao">INTEGRAÇÃO PLANEJADA</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">− paredes: Set&lt;Posicao&gt;</text>
+        <text x="13" y="69">− letreiros: Map&lt;Posicao, String&gt;</text>
+        <text x="13" y="85" class="membro-planejado" data-situacao="planejado">− referencias: Map&lt;String, Posicao&gt;</text>
+        <text x="13" y="101" class="membro-planejado" data-situacao="planejado">− aberturasPorPorta:</text>
+        <text x="13" y="117" class="membro-planejado" data-situacao="planejado">  Map&lt;String, Set&lt;Posicao&gt;&gt;</text>
+        <text x="13" y="133" class="membro-planejado" data-situacao="planejado">+ podePassar(posicao: Posicao,</text>
+        <text x="13" y="149" class="membro-planejado" data-situacao="planejado">  portaId: String): boolean</text>
+      </g>
+    </g>
+    <g id="VisaoMapa" transform="translate(2085 875)" class="gui" data-pacote="gui" data-situacao="existente">
+      <rect width="335" height="127" rx="7" class="caixa"/>
+      <path d="M7 1 H328 Q334 1 334 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H334" class="divisor"/>
+      <text x="13" y="24" class="nome">VisaoMapa</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">− imagemMapa: BufferedImage</text>
+        <text x="13" y="69">~ atualizarPosicao(Posicao): void</text>
+        <text x="13" y="85"># paintComponent(Graphics): void</text>
+      </g>
+    </g>
+    <g id="JPanel" transform="translate(2255 1060)" class="externo" data-pacote="externo" data-situacao="existente">
+      <rect width="165" height="53" rx="7" class="caixa"/>
+      <path d="M7 1 H158 Q164 1 164 7 V29 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 29 H164" class="divisor"/>
+      <text x="13" y="21" class="nome nome-compacto">JPanel</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="45">«Swing»</text>
+      </g>
+    </g>
+    <g id="No" transform="translate(1620 1170)" class="gui" data-pacote="gui" data-situacao="existente">
+      <rect width="255" height="110" rx="7" class="caixa"/>
+      <path d="M7 1 H248 Q254 1 254 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H254" class="divisor"/>
+      <text x="13" y="24" class="nome">No</text>
+      <g class="membros" font-size="15" xml:space="preserve">
+        <text x="13" y="53">− posicao: Posicao</text>
+        <text x="13" y="69">− pai: No [0..1]</text>
+        <text x="13" y="85">− custoG, custoH: int</text>
+        <text x="13" y="101">+ getCustoF(): int</text>
+      </g>
+    </g>
+    <g id="Posicao" transform="translate(1963 1170)" class="gui" data-pacote="gui" data-situacao="existente">
+      <rect width="238" height="108" rx="7" class="caixa"/>
+      <path d="M7 1 H231 Q237 1 237 7 V35 H1 V7 Q1 1 7 1Z" class="cabecalho"/>
+      <path d="M1 35 H237" class="divisor"/>
+      <text x="13" y="24" class="nome nome-compacto">Posicao</text>
+      <g class="membros" font-size="14" xml:space="preserve">
+        <text x="13" y="53">«imutável»</text>
+        <text x="13" y="69">− x, y: int</text>
+        <text x="13" y="85">+ equals(Object): boolean</text>
+        <text x="13" y="101">+ hashCode(): int</text>
+      </g>
+    </g>
+  </g>
+
+  <g id="notas">
+    <g id="nota-casa">
+      <rect x="90" y="887" width="465" height="61" rx="8" class="nota"/>
+      <text x="108" y="912" class="nota-titulo">casa.txt · 9 cômodos e 8 portas</text>
+      <text x="108" y="934" class="nota-texto">A planta oficial começa na Sala de TV.</text>
+    </g>
+    <g id="nota-gabarito">
+      <rect x="90" y="1000" width="465" height="82" rx="8" class="nota"/>
+      <text x="108" y="1026" class="nota-titulo">Abertura da partida</text>
+      <text x="108" y="1049" class="nota-texto">Principal lê a casa uma vez e grava gabarito.txt</text>
+      <text x="108" y="1069" class="nota-texto">com os dados sorteados antes de liberar os comandos.</text>
+    </g>
+    <g id="nota-demonstracoes">
+      <rect x="90" y="1104" width="465" height="84" rx="8" class="nota"/>
+      <text x="108" y="1130" class="nota-titulo">Execuções de desenvolvimento</text>
+      <text x="108" y="1153" class="nota-texto">Programa textual, Simulacao e CenarioDemonstracao</text>
+      <text x="108" y="1173" class="nota-texto">ficam fora do fluxo da partida pela janela.</text>
+    </g>
+    <g id="nota-animacao">
+      <rect x="1620" y="1321" width="800" height="119" rx="8" class="nota"/>
+      <text x="1638" y="1348" class="nota-titulo">Movimento autorizado · integração planejada</text>
+      <text x="1638" y="1372" class="nota-texto">O resultado informa a porta usada. O A* permite atravessar apenas a abertura dessa porta.</text>
+      <text x="1638" y="1394" class="nota-texto">A janela bloqueia os comandos durante a animação e libera a entrada ao terminar, se a partida continuar.</text>
+      <text x="1638" y="1416" class="nota-texto">Comandos sem deslocamento atualizam a janela sem iniciar animação.</text>
+    </g>
+  </g>
+
+  <g id="legenda">
+    <rect x="42" y="1564" width="2445" height="75" rx="10" class="legenda-fundo"/>
+    <text x="66" y="1592" class="nota-titulo">Legenda</text>
+    <rect x="165" y="1579" width="35" height="18" rx="3" class="caixa"/>
+    <text x="211" y="1593" class="nota-texto">Tipo existente</text>
+    <rect x="369" y="1579" width="35" height="18" rx="3" fill="#e7f1ff" stroke="#245991" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="416" y="1593" class="nota-texto">Tipo planejado</text>
+    <path d="M595 1588 H647" class="ligacao ligacao-planejada" marker-end="url(#fim-seta-planejada)"/>
+    <text x="659" y="1593" class="nota-texto">Relações e membros em azul fazem parte da integração planejada</text>
+    <path d="M1247 1588 H1299" class="ligacao" marker-end="url(#fim-seta)"/>
+    <text x="1311" y="1593" class="nota-texto">Associação</text>
+    <path d="M1438 1588 H1490" class="ligacao dependencia" marker-end="url(#fim-seta)"/>
+    <text x="1502" y="1593" class="nota-texto">Dependência</text>
+    <path d="M1646 1588 H1698" class="ligacao" marker-start="url(#inicio-losango)"/>
+    <text x="1710" y="1593" class="nota-texto">Composição</text>
+    <path d="M1863 1588 H1915" class="ligacao" marker-end="url(#fim-triangulo)"/>
+    <text x="1927" y="1593" class="nota-texto">Herança</text>
+    <path d="M2029 1588 H2081" class="ligacao realizacao" marker-end="url(#fim-triangulo)"/>
+    <text x="2093" y="1593" class="nota-texto">Implementação de interface</text>
+    <text x="165" y="1620" class="nota-texto">+ público · − privado · # protegido · ~ visibilidade de pacote</text>
+  </g>
+</svg>
