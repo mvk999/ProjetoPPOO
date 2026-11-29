@@ -26,6 +26,7 @@ public final class Analisador {
         comandos.put(Comando.SAIR, Comando.SAIR);
         comandos.put(Comando.AJUDA, Comando.AJUDA);
         comandos.put(Comando.CAVAR, Comando.CAVAR);
+        comandos.put(Comando.REINICIAR, Comando.REINICIAR);
         vocabulario = Collections.<String, String>unmodifiableMap(comandos);
     }
 

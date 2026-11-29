@@ -9,6 +9,7 @@ import java.awt.GridBagLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -38,6 +39,7 @@ public final class JanelaSimulacao extends JFrame {
     private JTextArea areaDicas;
     private JTextArea areaMensagens;
     private JTextField campoComando;
+    private JButton botaoNovaPartida;
 
     /**
      * Configura a janela na thread de eventos do Swing.
@@ -124,6 +126,14 @@ public final class JanelaSimulacao extends JFrame {
         JLabel indicadorComando = new JLabel(">");
 
         campoComando = new JTextField();
+        botaoNovaPartida = new JButton("Nova partida");
+        botaoNovaPartida.setEnabled(false);
+        botaoNovaPartida.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evento) {
+                controlador.reiniciarPartida();
+            }
+        });
 
         campoComando.addActionListener(new ActionListener() {
             @Override
@@ -136,6 +146,7 @@ public final class JanelaSimulacao extends JFrame {
 
         painelComando.add(indicadorComando, BorderLayout.WEST);
         painelComando.add(campoComando, BorderLayout.CENTER);
+        painelComando.add(botaoNovaPartida, BorderLayout.EAST);
 
         painelInf.add(painelComando, BorderLayout.SOUTH);
 
@@ -174,6 +185,10 @@ public final class JanelaSimulacao extends JFrame {
         }
     }
 
+    public void definirNovaPartidaHabilitada(boolean habilitada) {
+        botaoNovaPartida.setEnabled(habilitada);
+    }
+
     public void exibirEstado(String estado) {
         adicionarMensagem("Estado da partida: " + estado);
     }
@@ -186,6 +201,10 @@ public final class JanelaSimulacao extends JFrame {
         }
         // Move o cursor de texto para o fim para que o Swing role até a mensagem mais recente.
         areaMensagens.setCaretPosition(areaMensagens.getDocument().getLength());
+    }
+
+    public void limparMensagens() {
+        areaMensagens.setText("");
     }
 
     public void atualizarTentativas(int tentativas) {

@@ -2,12 +2,15 @@ package br.edu.ufla.ppoo.gui;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
 import br.edu.ufla.ppoo.zuul.Analisador;
 import br.edu.ufla.ppoo.zuul.Comando;
+import br.edu.ufla.ppoo.zuul.EscritorGabarito;
 import br.edu.ufla.ppoo.zuul.EstadoPartida;
 import br.edu.ufla.ppoo.zuul.Jogo;
 import br.edu.ufla.ppoo.zuul.ResultadoAcao;
@@ -15,7 +18,7 @@ import br.edu.ufla.ppoo.zuul.ResultadoAcao;
 public class ControladorGUI {
 
     private final JanelaSimulacao janela;
-    private final Jogo jogo;
+    private Jogo jogo;
     private final Analisador analisador;
 
     private final HeuristicaAEstrela busca;
@@ -66,8 +69,9 @@ public class ControladorGUI {
 
                 animacaoEmAndamento = false;
 
-                if (!partidaEncerrada) {
-                    janela.definirComandosHabilitados(true);
+                janela.definirComandosHabilitados(true);
+                if (partidaEncerrada) {
+                    janela.definirNovaPartidaHabilitada(true);
                 }
             }
 
@@ -89,16 +93,28 @@ public class ControladorGUI {
     }
 
     public void processarComando(String texto) {
-
-        if (partidaEncerrada || animacaoEmAndamento) {
-            return;
-        }
-
         if (texto == null || texto.trim().isEmpty()) {
             return;
         }
 
         Comando comando = analisador.interpretar(texto);
+
+        if ("reiniciar".equals(comando.getPalavraDeComando())) {
+            if (animacaoEmAndamento) {
+                janela.adicionarMensagem("Aguarde o fim da movimentação para reiniciar.");
+            } else if (!partidaEncerrada) {
+                janela.adicionarMensagem("Você só pode reiniciar depois que a partida terminar.");
+            } else {
+                reiniciarPartida();
+            }
+            return;
+        }
+
+        
+        if (partidaEncerrada || animacaoEmAndamento) {
+            return;
+        }
+
 
         if ("ajuda".equals(comando.getPalavraDeComando())) {
 
@@ -113,11 +129,11 @@ public class ControladorGUI {
 
         apresentarMensagens(resultado);
         atualizarInformacoes(resultado);
-        verificarEncerramento(resultado.estado());
 
         if (resultado.houveMovimento()) {
             movimentarPersonagem(resultado);
         }
+        verificarEncerramento(resultado.estado());
     }
 
     private void apresentarMensagens(ResultadoAcao resultado) {
@@ -146,6 +162,31 @@ public class ControladorGUI {
         }
     }
 
+    public void reiniciarPartida() {
+        if (!partidaEncerrada || animacaoEmAndamento) {
+            return;
+        }
+
+        Jogo novoJogo;
+        try {
+            novoJogo = new Jogo();
+            new EscritorGabarito().gravar("gabarito.txt", novoJogo.consultarGabarito());
+        } catch (IOException | UncheckedIOException erro) {
+            janela.adicionarMensagem("Não foi possível iniciar outra partida: " + erro.getMessage());
+            return;
+        }
+
+        jogo = novoJogo;
+        partidaEncerrada = false;
+        animacaoEmAndamento = false;
+
+        janela.limparMensagens();
+        janela.limparDicas();
+        janela.definirComandosHabilitados(true);
+        janela.definirNovaPartidaHabilitada(false);
+        iniciarJogo();
+    }
+
     private void verificarEncerramento(EstadoPartida estado) {
 
         if (estado == EstadoPartida.VITORIA
@@ -154,9 +195,11 @@ public class ControladorGUI {
 
             partidaEncerrada = true;
 
-            janela.definirComandosHabilitados(false);
-
             janela.exibirEstado(estado.toString());
+            if (!animacaoEmAndamento) {
+                janela.definirComandosHabilitados(true);
+                janela.definirNovaPartidaHabilitada(true);
+            }
         }
     }
 
@@ -188,6 +231,7 @@ public class ControladorGUI {
         animacaoEmAndamento = true;
 
         janela.definirComandosHabilitados(false);
+        janela.definirNovaPartidaHabilitada(false);
 
         animacao.animar(caminho);
     }
