@@ -1,6 +1,7 @@
 package br.edu.ufla.ppoo.cenario;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Descreve as posições, as passagens e o ponto de partida de uma casa.
@@ -75,7 +76,36 @@ public final class ConfiguracaoJogo {
      * @param direcaoA direção para sair do primeiro cômodo pelo lado A
      * @param comodoB identificador do segundo cômodo
      * @param direcaoB direção para sair do segundo cômodo pelo lado B
+     * @param localizacao posição na planta, ausente em arquivos antigos
      */
-    public record Passagem(String id, String comodoA, String direcaoA, String comodoB, String direcaoB) {
+    public record Passagem(String id, String comodoA, String direcaoA, String comodoB, String direcaoB,
+                           Optional<LocalizacaoPorta> localizacao) {
+        /** Cria uma passagem no formato original, sem coordenadas na planta.
+         *
+         * @param id identificador estável da porta
+         * @param comodoA identificador do primeiro cômodo
+         * @param direcaoA direção usada no primeiro cômodo
+         * @param comodoB identificador do segundo cômodo
+         * @param direcaoB direção usada no segundo cômodo
+         */
+        public Passagem(String id, String comodoA, String direcaoA, String comodoB, String direcaoB) {
+            this(id, comodoA, direcaoA, comodoB, direcaoB, Optional.<LocalizacaoPorta>empty());
+        }
+    }
+
+    /**
+     * Localiza uma porta na planta.
+     *
+     * @param coluna índice horizontal a partir de zero
+     * @param linha índice vertical a partir de zero
+     * @param orientacao alinhamento da porta com a parede
+     */
+    public record LocalizacaoPorta(int coluna, int linha, OrientacaoPorta orientacao) {
+    }
+
+    /** Alinhamento da porta com a parede na planta. */
+    public enum OrientacaoPorta {
+        HORIZONTAL,
+        VERTICAL
     }
 }

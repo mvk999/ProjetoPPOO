@@ -47,10 +47,12 @@ O núcleo carrega o cenário padrão do classpath. O arquivo UTF-8 usa quatro se
 | --- | --- |
 | `[mapa]` | Uma linha por linha da grade. `#` representa parede, `.` representa piso e os demais caracteres formam letreiros. |
 | `[ambientes]` | Um registro `id;nome;coluna;linha` por cômodo. Colunas e linhas começam em zero. |
-| `[portas]` | Um registro `id;ambienteA;direcaoA;ambienteB;direcaoB` por passagem física. A ordem dos registros determina a ordem das saídas apresentadas. |
+| `[portas]` | Um registro `id;ambienteA;direcaoA;ambienteB;direcaoB;coluna;linha;orientacao` por passagem física. A ordem dos registros determina a ordem das saídas apresentadas. |
 | `[inicio]` | ID do cômodo inicial. No cenário padrão é `sala-tv`, na coluna 4 e linha 14. |
 
-Os IDs e as coordenadas estão no próprio arquivo. Conforme o UML v6, `CarregadorConfiguracao.carregar(String)` lê um arquivo e devolve uma `ConfiguracaoJogo`. Para o recurso padrão do JAR, use `new CarregadorConfiguracao().carregarPadrao()`. A integração gráfica pode usar `getGrade()` para montar as paredes e os letreiros de `Mapa`, `getComodos()` para consultar as coordenadas por ID e `getInicio()` para localizar a posição inicial. A demonstração Swing ainda usa sua planta interna. [casa.txt](../src/main/resources/casa.txt)
+As coordenadas de portas também começam em zero. Uma porta `HORIZONTAL` precisa de piso ao norte e ao sul. Uma porta `VERTICAL` precisa de piso a oeste e a leste. Ao mover uma porta, ajuste a abertura em `[mapa]` e as coordenadas em `[portas]`. O carregador verifica se os cômodos ligados conseguem alcançar a porta pela planta. O terminal também aceita arquivos antigos com apenas os cinco primeiros campos de cada porta. [casa.txt](../src/main/resources/casa.txt)
+
+`CarregadorConfiguracao` lê o arquivo e devolve uma `ConfiguracaoJogo`. A partida gráfica usa a mesma configuração para criar os ambientes do jogo, desenhar a planta e animar as travessias. A demonstração Swing também usa a planta do arquivo.
 
 ## Testes das correções
 

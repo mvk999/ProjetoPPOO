@@ -14,10 +14,13 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 
 import br.edu.ufla.ppoo.cenario.ConfiguracaoJogo.Comodo;
+import br.edu.ufla.ppoo.cenario.ConfiguracaoJogo.LocalizacaoPorta;
+import br.edu.ufla.ppoo.cenario.ConfiguracaoJogo.OrientacaoPorta;
 import br.edu.ufla.ppoo.cenario.ConfiguracaoJogo.Passagem;
 
 /**
@@ -26,6 +29,7 @@ import br.edu.ufla.ppoo.cenario.ConfiguracaoJogo.Passagem;
 public final class CarregadorConfiguracao {
     private static final String RECURSO = "/casa.txt";
     private static final List<String> SECOES = List.<String>of("[mapa]", "[ambientes]", "[portas]", "[inicio]");
+    private static final int[][] VIZINHOS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
     /**
      * Cria um carregador dos dados de configuração do jogo.
@@ -34,7 +38,7 @@ public final class CarregadorConfiguracao {
     }
 
     /**
-     * Carrega o cenário padrão a partir do classpath.
+     * Carrega o cenário padrão a partir do classpath, com coordenadas para todas as portas.
      *
      * @return configuração validada da casa
      * @throws IOException se o recurso estiver ausente, ilegível ou inválido
@@ -46,7 +50,13 @@ public final class CarregadorConfiguracao {
         }
         try (BufferedReader leitor = new BufferedReader(new InputStreamReader(
                 entrada, StandardCharsets.UTF_8.newDecoder()))) {
-            return carregar(leitor);
+            ConfiguracaoJogo casa = carregar(leitor);
+            for (Passagem passagem : casa.getPassagens()) {
+                if (passagem.localizacao().isEmpty()) {
+                    throw new IOException("Porta " + passagem.id() + " sem coordenadas na planta.");
+                }
+            }
+            return casa;
         }
     }
 
@@ -81,6 +91,7 @@ public final class CarregadorConfiguracao {
         String comodoInicial = inicio.getFirst();
         List<Comodo> comodos = new ArrayList<Comodo>(comodosPorId.values());
         validarAlcanceDosComodos(comodos, passagens, comodoInicial);
+        validarPortasNaGrade(grade, comodosPorId, passagens);
         return new ConfiguracaoJogo(grade, comodos, passagens, comodoInicial);
     }
 
@@ -118,7 +129,7 @@ public final class CarregadorConfiguracao {
         Map<String, Comodo> comodosPorId = new LinkedHashMap<String, Comodo>();
         Set<String> nomes = new HashSet<String>();
         for (String registro : registros) {
-            String[] campos = separar(registro, 4, "[ambientes]");
+            String[] campos = separar(registro, "[ambientes]", 4);
             int coluna;
             int linha;
             try {
@@ -127,8 +138,7 @@ public final class CarregadorConfiguracao {
             } catch (NumberFormatException erro) {
                 throw new IOException("Coordenadas inválidas para " + campos[0] + ": " + registro, erro);
             }
-            if (linha < 0 || linha >= grade.size() || coluna < 0 || coluna >= grade.getFirst().length()
-                    || grade.get(linha).charAt(coluna) == '#') {
+            if (!temPiso(grade, coluna, linha)) {
                 throw new IOException("Posição fora do piso para " + campos[0] + ": " + registro);
             }
             Comodo comodo = new Comodo(campos[0], campos[1], coluna, linha);
@@ -150,8 +160,9 @@ public final class CarregadorConfiguracao {
         Set<String> ids = new HashSet<String>();
         Set<List<String>> saidas = new HashSet<List<String>>();
         for (String registro : registros) {
-            String[] campos = separar(registro, 5, "[portas]");
-            Passagem passagem = new Passagem(campos[0], campos[1], campos[2], campos[3], campos[4]);
+            String[] campos = separar(registro, "[portas]", 5, 8);
+            Passagem passagem = new Passagem(campos[0], campos[1], campos[2], campos[3], campos[4],
+                    lerLocalizacaoPorta(campos));
             if (!ids.add(passagem.id())) {
                 throw new IOException("ID de porta duplicado: " + passagem.id());
             }
@@ -163,6 +174,89 @@ public final class CarregadorConfiguracao {
             passagens.add(passagem);
         }
         return passagens;
+    }
+
+    private static Optional<LocalizacaoPorta> lerLocalizacaoPorta(String[] campos) throws IOException {
+        if (campos.length == 5) {
+            return Optional.<LocalizacaoPorta>empty();
+        }
+        try {
+            int coluna = Integer.parseInt(campos[5]);
+            int linha = Integer.parseInt(campos[6]);
+            OrientacaoPorta orientacao = OrientacaoPorta.valueOf(campos[7]);
+            return Optional.<LocalizacaoPorta>of(new LocalizacaoPorta(coluna, linha, orientacao));
+        } catch (IllegalArgumentException erro) {
+            throw new IOException("Localização inválida para a porta " + campos[0] + " em ("
+                    + campos[5] + ", " + campos[6] + ") com orientação " + campos[7] + ".", erro);
+        }
+    }
+
+    private static void validarPortasNaGrade(List<String> grade, Map<String, Comodo> comodos,
+                                            List<Passagem> passagens) throws IOException {
+        int[][] regioes = identificarRegioes(grade);
+        Set<List<Integer>> posicoes = new HashSet<List<Integer>>();
+        for (Passagem passagem : passagens) {
+            if (passagem.localizacao().isEmpty()) {
+                continue;
+            }
+            LocalizacaoPorta localizacao = passagem.localizacao().get();
+            int coluna = localizacao.coluna();
+            int linha = localizacao.linha();
+            String identificacao = "Porta " + passagem.id() + " em (" + coluna + ", " + linha + ")";
+            if (!temPiso(grade, coluna, linha)) {
+                throw new IOException(identificacao + " está sobre uma parede ou fora da planta.");
+            }
+            if (!posicoes.add(List.<Integer>of(coluna, linha))) {
+                throw new IOException(identificacao + " ocupa a mesma posição de outra porta.");
+            }
+
+            int dx = localizacao.orientacao() == OrientacaoPorta.VERTICAL ? 1 : 0;
+            int dy = 1 - dx;
+            if (!temPiso(grade, coluna - dx, linha - dy) || !temPiso(grade, coluna + dx, linha + dy)) {
+                throw new IOException(identificacao + " precisa de piso dos dois lados na orientação indicada.");
+            }
+            Comodo comodoA = comodos.get(passagem.comodoA());
+            Comodo comodoB = comodos.get(passagem.comodoB());
+            int regiaoPorta = regioes[linha][coluna];
+            if (regioes[comodoA.linha()][comodoA.coluna()] != regiaoPorta
+                    || regioes[comodoB.linha()][comodoB.coluna()] != regiaoPorta) {
+                throw new IOException(identificacao + " não é acessível na planta a partir de "
+                        + comodoA.nome() + " e " + comodoB.nome() + ".");
+            }
+        }
+    }
+
+    private static int[][] identificarRegioes(List<String> grade) {
+        int largura = grade.getFirst().length();
+        int[][] regioes = new int[grade.size()][largura];
+        Queue<Integer> pendentes = new ArrayDeque<Integer>();
+        int regiao = 0;
+        for (int linha = 0; linha < grade.size(); linha++) {
+            for (int coluna = 0; coluna < largura; coluna++) {
+                if (!temPiso(grade, coluna, linha) || regioes[linha][coluna] != 0) {
+                    continue;
+                }
+                regioes[linha][coluna] = ++regiao;
+                pendentes.add(linha * largura + coluna);
+                while (!pendentes.isEmpty()) {
+                    int celula = pendentes.remove();
+                    for (int[] deslocamento : VIZINHOS) {
+                        int x = celula % largura + deslocamento[0];
+                        int y = celula / largura + deslocamento[1];
+                        if (temPiso(grade, x, y) && regioes[y][x] == 0) {
+                            regioes[y][x] = regiao;
+                            pendentes.add(y * largura + x);
+                        }
+                    }
+                }
+            }
+        }
+        return regioes;
+    }
+
+    private static boolean temPiso(List<String> grade, int coluna, int linha) {
+        return linha >= 0 && linha < grade.size() && coluna >= 0 && coluna < grade.getFirst().length()
+                && grade.get(linha).charAt(coluna) != '#';
     }
 
     private static void validarSaida(String ambiente, String direcao, String porta,
@@ -206,9 +300,16 @@ public final class CarregadorConfiguracao {
         }
     }
 
-    private static String[] separar(String registro, int quantidade, String secao) throws IOException {
+    private static String[] separar(String registro, String secao, int... quantidades) throws IOException {
         String[] campos = registro.split(";", -1);
-        if (campos.length != quantidade) {
+        boolean quantidadeValida = false;
+        for (int quantidade : quantidades) {
+            if (campos.length == quantidade) {
+                quantidadeValida = true;
+                break;
+            }
+        }
+        if (!quantidadeValida) {
             throw new IOException("Quantidade de campos inválida em " + secao + ": " + registro);
         }
         for (int indice = 0; indice < campos.length; indice++) {

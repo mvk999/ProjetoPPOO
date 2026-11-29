@@ -29,14 +29,14 @@ area-servico;Área de Serviço;16;14
 corredor;Corredor;9;6
 
 [portas]
-porta-tv-jantar;sala-tv;norte;sala-jantar;sul
-porta-cozinha-servico;cozinha;sul;area-servico;norte
-porta-quarto1-corredor;corredor;noroeste;quarto-1;leste
-porta-quarto2-corredor;corredor;nordeste;quarto-2;oeste
-porta-lavabo-corredor;corredor;oeste;lavabo;leste
-porta-banheiro-corredor;corredor;leste;banheiro;oeste
-porta-jantar-corredor;corredor;sudoeste;sala-jantar;leste
-porta-cozinha-corredor;corredor;sudeste;cozinha;oeste
+porta-tv-jantar;sala-tv;norte;sala-jantar;sul;4;12;HORIZONTAL
+porta-cozinha-servico;cozinha;sul;area-servico;norte;16;12;HORIZONTAL
+porta-quarto1-corredor;corredor;noroeste;quarto-1;leste;7;2;VERTICAL
+porta-quarto2-corredor;corredor;nordeste;quarto-2;oeste;12;2;VERTICAL
+porta-lavabo-corredor;corredor;oeste;lavabo;leste;7;6;VERTICAL
+porta-banheiro-corredor;corredor;leste;banheiro;oeste;12;6;VERTICAL
+porta-jantar-corredor;corredor;sudoeste;sala-jantar;leste;7;10;VERTICAL
+porta-cozinha-corredor;corredor;sudeste;cozinha;oeste;12;10;VERTICAL
 
 [inicio]
 sala-tv

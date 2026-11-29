@@ -5,7 +5,6 @@ import java.awt.event.ActionListener;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridBagLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -76,13 +75,8 @@ public final class JanelaSimulacao extends JFrame {
 
         /* =========================================================
         * Painel Central */
-        JPanel painelCentral = new JPanel(new GridBagLayout());
-
         visaoMapa = new VisaoMapa(mapa);
-
-        painelCentral.add(visaoMapa);
-
-        add(painelCentral, BorderLayout.CENTER);
+        add(visaoMapa, BorderLayout.CENTER);
 
         /* =========================================================
         * Painel da Direita */

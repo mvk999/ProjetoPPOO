@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -59,6 +61,7 @@ class JogoNavegacaoTest {
                 CORREDOR, SAIDAS_CORREDOR,
                 "Voce esta em Quarto 1", "Saidas: leste", CORREDOR, SAIDAS_CORREDOR,
                 "Voce encontrou uma dica: O tesouro não está no(a) Corredor.",
+                "Pista extra: o tesouro está na metade esquerda da planta.",
                 "Voce esta em Quarto 2", "Saidas: oeste", CORREDOR, SAIDAS_CORREDOR,
                 "Voce esta em WC 1", "Saidas: leste", CORREDOR, SAIDAS_CORREDOR,
                 "Voce esta em WC 2", "Saidas: oeste", CORREDOR, SAIDAS_CORREDOR,
@@ -70,6 +73,45 @@ class JogoNavegacaoTest {
         List<String> contadores = consultarContadores();
         assertEquals(17, contadores.size());
         assertEquals("Atualmente voce possui 14 tentativas restantes.", contadores.getLast());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "Corredor, esquerda, Sala de Jantar, WC 2, Cozinha, Quarto 2",
+        "Cozinha, direita, WC 2, Sala de Jantar, Quarto 2, WC 1"
+    })
+    void revelaPistaRegionalApenasNaPrimeiraDicaEncontrada(String tesouro, String lado,
+            String comodoDica1, String comodoDica2, String descartado1, String descartado2) {
+        ConfiguracaoGabarito gabarito = new ConfiguracaoGabarito(tesouro, comodoDica1, comodoDica2,
+                descartado1, descartado2, "Quarto 1", 1, 30);
+        String primeiroDescartado = comodoDica1.equals("Sala de Jantar") ? descartado1 : descartado2;
+        String segundoDescartado = comodoDica1.equals("WC 2") ? descartado1 : descartado2;
+        String primeiraDica = "O tesouro não está no(a) " + primeiroDescartado + ".";
+        String segundaDica = "O tesouro não está no(a) " + segundoDescartado + ".";
+        String pistaRegional = "Pista extra: o tesouro está na metade " + lado + " da planta.";
+        Analisador analisador = new Analisador();
+
+        try (PrintStream saida = new PrintStream(mensagens, true, StandardCharsets.UTF_8)) {
+            Jogo jogo = new Jogo(saida, sorteioPortas, gabarito);
+            assertTrue(jogo.iniciar().dicasEncontradas().isEmpty());
+            assertTrue(jogo.processarComando(analisador.interpretar("ir sul")).dicasEncontradas().isEmpty());
+
+            ResultadoAcao primeiraVisita = jogo.processarComando(analisador.interpretar("ir norte"));
+            assertEquals(List.<String>of(primeiraDica, pistaRegional), primeiraVisita.dicasEncontradas());
+            assertEquals(List.<String>of("Voce encontrou uma dica: " + primeiraDica, pistaRegional),
+                    primeiraVisita.mensagens().subList(0, 2));
+
+            jogo.processarComando(analisador.interpretar("ir sul"));
+            ResultadoAcao retorno = jogo.processarComando(analisador.interpretar("ir norte"));
+            assertEquals(primeiraVisita.dicasEncontradas(), retorno.dicasEncontradas());
+            assertFalse(retorno.mensagens().contains(pistaRegional));
+
+            jogo.processarComando(analisador.interpretar("ir leste"));
+            ResultadoAcao segundaVisita = jogo.processarComando(analisador.interpretar("ir leste"));
+            assertEquals(List.<String>of(primeiraDica, pistaRegional, segundaDica), segundaVisita.dicasEncontradas());
+            assertTrue(segundaVisita.mensagens().contains("Voce encontrou uma dica: " + segundaDica));
+            assertFalse(segundaVisita.mensagens().contains(pistaRegional));
+        }
     }
 
     @Test
@@ -184,6 +226,7 @@ class JogoNavegacaoTest {
             String mensagem = linha.startsWith("> ") ? linha.substring(2) : linha;
             if (mensagem.startsWith("Voce esta ") || mensagem.startsWith("Saidas: ")
                     || mensagem.startsWith("Voce encontrou uma dica:")
+                    || mensagem.startsWith("Pista extra:")
                     || mensagem.equals("Ir pra onde?") || mensagem.equals(SEM_PASSAGEM)
                     || mensagem.startsWith("A porta está emperrada.")
                     || mensagem.equals("Suas palavras de comando sao:") || mensagem.startsWith("   ")

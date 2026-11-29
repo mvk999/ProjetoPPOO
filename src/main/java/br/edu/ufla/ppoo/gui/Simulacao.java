@@ -5,6 +5,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
@@ -16,6 +17,7 @@ import javax.swing.SwingUtilities;
  * @author David J. Barnes and Michael Kolling and Luiz Merschmann
  */
 public final class Simulacao {
+    private final CenarioGrafico cenario;
     private final HeuristicaAEstrela busca;
     private final JanelaSimulacao janelaSimulacao;
     private final AnimacaoMapa animacao;
@@ -30,7 +32,8 @@ public final class Simulacao {
         if (!SwingUtilities.isEventDispatchThread()) {
             throw new IllegalStateException("A simulação deve ser criada na thread de eventos do Swing.");
         }
-        Mapa mapa = CenarioDemonstracao.mapa();
+        cenario = CenarioGrafico.carregarPadrao();
+        Mapa mapa = cenario.mapa();
         busca = new HeuristicaAEstrela(mapa);
         janelaSimulacao = new JanelaSimulacao(mapa);
         animacao = new AnimacaoMapa(new Consumer<Posicao>() {
@@ -49,6 +52,10 @@ public final class Simulacao {
             }
         });
         janelaSimulacao.setVisible(true);
+    }
+
+    Map<String, Posicao> referencias() {
+        return cenario.referencias();
     }
 
     /**

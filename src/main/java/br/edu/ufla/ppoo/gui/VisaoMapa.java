@@ -14,6 +14,8 @@ import java.util.Objects;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 
+import br.edu.ufla.ppoo.cenario.ConfiguracaoJogo.OrientacaoPorta;
+
 /**
  * Desenha a grade e a posição visual do personagem.
  *
@@ -22,9 +24,12 @@ import javax.swing.JPanel;
 final class VisaoMapa extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final int TAMANHO_CELULA = 40;
+    private static final int COMPRIMENTO_PORTA = 28;
+    private static final int ESPESSURA_PORTA = 8;
     private static final Color COR_FUNDO = Color.WHITE;
     private static final Font FONTE_LETREIROS = new Font("Arial", Font.BOLD, 30);
 
+    private final Mapa mapa;
     private final BufferedImage imagemMapa;
     private final BufferedImage imagemPersonagem;
     private Posicao posicaoVisual = null;
@@ -35,7 +40,7 @@ final class VisaoMapa extends JPanel {
      * @param mapa geometria a desenhar
      */
     VisaoMapa(Mapa mapa) {
-        Objects.requireNonNull(mapa, "O mapa é obrigatório.");
+        this.mapa = Objects.requireNonNull(mapa, "O mapa é obrigatório.");
         imagemMapa = desenharMapa(mapa, carregarImagem("/Imagens/tijolo.png"));
         imagemPersonagem = carregarImagem("/Imagens/pessoa.png");
         setBackground(COR_FUNDO);
@@ -67,9 +72,11 @@ final class VisaoMapa extends JPanel {
             quadro.drawImage(imagemMapa, 0, 0, null);
             Posicao posicao = posicaoVisual;
             if (posicao != null) {
-                quadro.setColor(COR_FUNDO);
-                quadro.fillRect(posicao.getX() * TAMANHO_CELULA + 1, posicao.getY() * TAMANHO_CELULA + 1,
-                        TAMANHO_CELULA - 1, TAMANHO_CELULA - 1);
+                if (!mapa.getPortas().containsKey(posicao)) {
+                    quadro.setColor(COR_FUNDO);
+                    quadro.fillRect(posicao.getX() * TAMANHO_CELULA + 1, posicao.getY() * TAMANHO_CELULA + 1,
+                            TAMANHO_CELULA - 1, TAMANHO_CELULA - 1);
+                }
                 desenharNaCelula(quadro, imagemPersonagem, posicao);
             }
         } finally {
@@ -95,6 +102,9 @@ final class VisaoMapa extends JPanel {
             for (Posicao parede : mapa.getParedes()) {
                 desenharNaCelula(quadro, tijolo, parede);
             }
+            if (!mapa.getPortas().isEmpty()) {
+                desenharPortas(quadro, mapa, carregarImagem("/Imagens/porta.png"));
+            }
             quadro.setColor(Color.BLACK);
             quadro.setFont(FONTE_LETREIROS);
             for (Map.Entry<Posicao, String> letreiro : mapa.getLetreiros().entrySet()) {
@@ -104,6 +114,31 @@ final class VisaoMapa extends JPanel {
             quadro.dispose();
         }
         return fundo;
+    }
+
+    private static void desenharPortas(Graphics2D quadro, Mapa mapa, BufferedImage imagem) {
+        for (Map.Entry<Posicao, OrientacaoPorta> porta : mapa.getPortas().entrySet()) {
+            Posicao posicao = porta.getKey();
+            int x = posicao.getX() * TAMANHO_CELULA;
+            int y = posicao.getY() * TAMANHO_CELULA;
+            if (porta.getValue() == OrientacaoPorta.HORIZONTAL) {
+                quadro.drawImage(imagem, x + (TAMANHO_CELULA - COMPRIMENTO_PORTA) / 2,
+                        y + (TAMANHO_CELULA - ESPESSURA_PORTA) / 2, COMPRIMENTO_PORTA, ESPESSURA_PORTA, null);
+            } else {
+                // Encosta a porta na lateral quando há uma letra na mesma célula.
+                int deslocamentoX = mapa.getLetreiros().containsKey(posicao)
+                        ? TAMANHO_CELULA - ESPESSURA_PORTA : (TAMANHO_CELULA - ESPESSURA_PORTA) / 2;
+                Graphics2D portaVertical = (Graphics2D) quadro.create();
+                try {
+                    portaVertical.translate(x + deslocamentoX + ESPESSURA_PORTA,
+                            y + (TAMANHO_CELULA - COMPRIMENTO_PORTA) / 2);
+                    portaVertical.rotate(Math.PI / 2);
+                    portaVertical.drawImage(imagem, 0, 0, COMPRIMENTO_PORTA, ESPESSURA_PORTA, null);
+                } finally {
+                    portaVertical.dispose();
+                }
+            }
+        }
     }
 
     private static void desenharNaCelula(Graphics2D quadro, BufferedImage imagem, Posicao posicao) {

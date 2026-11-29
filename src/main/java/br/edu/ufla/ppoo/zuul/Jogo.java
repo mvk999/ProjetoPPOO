@@ -26,7 +26,9 @@ public class Jogo {
     private final Jogador jogador;
     private final Random sorteio;
     private final List<Porta> portas = new ArrayList<Porta>();
+    private final ConfiguracaoJogo casa;
     private final ConfiguracaoGabarito configuracaoGabarito;
+    private final String pistaRegional;
     private int tentativasRestantes;
     private EstadoPartida estadoPartida;
 
@@ -40,6 +42,15 @@ public class Jogo {
         this(System.out, carregarCasaPadrao());
     }
 
+    /**
+     * Prepara uma partida na casa fornecida, com mensagens na saída padrão.
+     *
+     * @param casa configuração validada da casa
+     */
+    public Jogo(ConfiguracaoJogo casa) {
+        this(System.out, casa);
+    }
+
     Jogo(PrintStream saida, ConfiguracaoJogo casa) {
         this(saida, new Random(), casa, null);
     }
@@ -51,6 +62,7 @@ public class Jogo {
     private Jogo(PrintStream saida, Random sorteio, ConfiguracaoJogo casa, ConfiguracaoGabarito gabarito) {
         this.saida = Objects.requireNonNull(saida, "A saída é obrigatória.");
         this.sorteio = Objects.requireNonNull(sorteio, "O sorteio de portas é obrigatório.");
+        this.casa = Objects.requireNonNull(casa, "A configuração da casa é obrigatória.");
 
         Map<String, Ambiente> ambientesPorId = new LinkedHashMap<String, Ambiente>();
         Map<String, Ambiente> ambientesPorNome = new LinkedHashMap<String, Ambiente>();
@@ -72,9 +84,19 @@ public class Jogo {
             configuracaoGabarito = gabarito;
         }
         distribuirTesouroEItens(ambientesPorNome);
+        pistaRegional = criarPistaRegional(casa, configuracaoGabarito.getAmbienteTesouro());
         jogador = new Jogador(ambienteInicial);
         tentativasRestantes = configuracaoGabarito.getTentativasIniciais();
         estadoPartida = EstadoPartida.PREPARADA;
+    }
+
+    /**
+     * Consulta a configuração usada para montar os ambientes desta partida.
+     *
+     * @return configuração imutável da casa
+     */
+    public ConfiguracaoJogo consultarCasa() {
+        return casa;
     }
 
     private static ConfiguracaoJogo carregarCasaPadrao() {
@@ -120,6 +142,17 @@ public class Jogo {
             throw new IllegalStateException("O gabarito indica um ambiente para a " + ordemDaDica + " dica inexistente.");
         }
         ambiente.adicionarItem(new Dica("O tesouro não está no(a) " + ambienteNegado + "."));
+    }
+
+    private static String criarPistaRegional(ConfiguracaoJogo casa, String nomeAmbienteTesouro) {
+        int metadeDaLargura = casa.getGrade().getFirst().length() / 2;
+        for (Comodo comodo : casa.getComodos()) {
+            if (comodo.nome().equals(nomeAmbienteTesouro)) {
+                String lado = comodo.coluna() < metadeDaLargura ? "esquerda" : "direita";
+                return "Pista extra: o tesouro está na metade " + lado + " da planta.";
+            }
+        }
+        throw new IllegalStateException("O gabarito indica um ambiente de tesouro inexistente.");
     }
 
     EstadoPartida consultarEstado() {
@@ -231,8 +264,13 @@ public class Jogo {
 
         if (abriu) {
             Ambiente proximoAmbiente = porta.outroLado(ambienteAtual);
+            boolean aguardandoPrimeiraDica = jogador.getDicasEncontradas().isEmpty();
             for (String mensagem : jogador.moverPara(proximoAmbiente)) {
                 adicionarMensagem(mensagens, mensagem);
+            }
+            if (aguardandoPrimeiraDica && !jogador.getDicasEncontradas().isEmpty()) {
+                jogador.registrarDica(pistaRegional);
+                adicionarMensagem(mensagens, pistaRegional);
             }
             mensagens.addAll(imprimirAmbienteAtual());
         } else {

@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HeuristicaAEstrelaTest {
+    private static final CenarioGrafico CENARIO = CenarioGrafico.carregarPadrao();
     @Test
     void prioridadeDoNoCombinaOCustoPercorridoEADistanciaEstimada() {
         No origem = new No(new Posicao(0, 0), null, 0, 5);
@@ -38,7 +39,7 @@ class HeuristicaAEstrelaTest {
     private static final Posicao PAREDE = new Posicao(7, 1);
     private static final Posicao FORA_DO_MAPA = new Posicao(-1, 1);
     private static final int[][] PASSOS_ORTOGONAIS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-    private static final Mapa MAPA = CenarioDemonstracao.mapa();
+    private static final Mapa MAPA = CENARIO.mapa();
     private static final HeuristicaAEstrela BUSCA = new HeuristicaAEstrela(MAPA);
 
     @BeforeAll
@@ -57,7 +58,7 @@ class HeuristicaAEstrelaTest {
 
     @Test
     void encontraCustosMinimosEntreAsReferenciasDaCasa() {
-        List<Posicao> referencias = List.<Posicao>copyOf(CenarioDemonstracao.referencias().values());
+        List<Posicao> referencias = List.<Posicao>copyOf(CENARIO.referencias().values());
 
         for (Posicao origem : referencias) {
             int[][] distancias = calcularDistanciasPorBuscaEmLargura(MAPA, origem);

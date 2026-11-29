@@ -19,6 +19,8 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import javax.swing.SwingUtilities;
 
+import br.edu.ufla.ppoo.cenario.ConfiguracaoJogo.OrientacaoPorta;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
@@ -66,6 +68,40 @@ class VisaoMapaTest {
                 assertArrayEquals(pixels(semPersonagem, PAREDE), pixels(segundoQuadro, PAREDE));
                 assertFalse(Arrays.equals(pixels(semPersonagem, LIVRE), pixels(segundoQuadro, LIVRE)),
                         "O personagem deve aparecer na nova célula.");
+            }
+        });
+    }
+
+    @Test
+    void pintaAsDuasOrientacoesEPreservaOTextoNaCelulaDaPorta() throws Exception {
+        SwingUtilities.invokeAndWait(new Runnable() {
+            @Override
+            public void run() {
+                Set<Posicao> paredes = Set.<Posicao>of();
+                Map<Posicao, String> letreiros = Map.<Posicao, String>of(LETREIRO, "Q");
+                Mapa mapaComPortas = new Mapa(COLUNAS, LINHAS, paredes, letreiros,
+                        Map.<Posicao, OrientacaoPorta>of(
+                                LETREIRO, OrientacaoPorta.VERTICAL, LIVRE, OrientacaoPorta.HORIZONTAL));
+                VisaoMapa visao = new VisaoMapa(mapaComPortas);
+                VisaoMapa semPortas = new VisaoMapa(new Mapa(COLUNAS, LINHAS, paredes, letreiros));
+                visao.setSize(COLUNAS * CELULA, LINHAS * CELULA);
+                semPortas.setSize(visao.getSize());
+
+                BufferedImage comPortas = pintar(visao);
+                BufferedImage semPortasPintadas = pintar(semPortas);
+                int xLetreiro = LETREIRO.getX() * CELULA;
+                int xLivre = LIVRE.getX() * CELULA;
+                assertArrayEquals(semPortasPintadas.getRGB(xLetreiro, 0, 32, CELULA, null, 0, 32),
+                        comPortas.getRGB(xLetreiro, 0, 32, CELULA, null, 0, 32));
+                assertFalse(Arrays.equals(pixels(semPortasPintadas, LETREIRO), pixels(comPortas, LETREIRO)));
+                assertFalse(Arrays.equals(pixels(semPortasPintadas, LIVRE), pixels(comPortas, LIVRE)));
+                assertEquals(Color.WHITE.getRGB(), comPortas.getRGB(xLivre + 20, 10));
+                assertEquals(Color.WHITE.getRGB(), comPortas.getRGB(xLetreiro + 36, 4));
+
+                visao.atualizarPosicao(LETREIRO);
+                assertFalse(Arrays.equals(pixels(comPortas, LETREIRO), pixels(pintar(visao), LETREIRO)));
+                visao.atualizarPosicao(LIVRE);
+                assertArrayEquals(pixels(comPortas, LETREIRO), pixels(pintar(visao), LETREIRO));
             }
         });
     }

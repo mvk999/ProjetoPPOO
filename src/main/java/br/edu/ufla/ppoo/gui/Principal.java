@@ -44,7 +44,7 @@ public final class Principal {
     }
 
     private static void exibirPercursos(Simulacao simulacao) throws InterruptedException, ExecutionException {
-        Map<String, Posicao> referencias = CenarioDemonstracao.referencias();
+        Map<String, Posicao> referencias = simulacao.referencias();
         for (Map.Entry<String, Posicao> origem : referencias.entrySet()) {
             for (Map.Entry<String, Posicao> destino : referencias.entrySet()) {
                 if (!origem.getKey().equals(destino.getKey())) {

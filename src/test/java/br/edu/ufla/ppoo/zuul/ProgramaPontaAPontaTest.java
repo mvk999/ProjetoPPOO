@@ -130,7 +130,8 @@ class ProgramaPontaAPontaTest {
 
     @Test
     void casaComGrupoDeComodosInalcancaveisImpedeInicioDaPartida() throws IOException {
-        String planta = lerCasaPadrao().replace("porta-jantar-corredor;corredor;sudoeste;sala-jantar;leste\n", "");
+        String planta = lerCasaPadrao()
+                .replace("porta-jantar-corredor;corredor;sudoeste;sala-jantar;leste;7;10;VERTICAL\n", "");
         Path casa = diretorio.resolve("casa.txt");
         Files.writeString(casa, planta, StandardCharsets.UTF_8);
 
@@ -138,8 +139,17 @@ class ProgramaPontaAPontaTest {
     }
 
     @Test
+    void portaTvJantarComVaoFechadoImpedeInicioDaPartida() throws IOException {
+        String planta = lerCasaPadrao().replace("##.....######.....##", "#############.....##");
+        Path casa = diretorio.resolve("casa.txt");
+        Files.writeString(casa, planta, StandardCharsets.UTF_8);
+        verificarFalhaDeCenario(casa, "porta-tv-jantar em (4, 12) está sobre uma parede");
+    }
+
+    @Test
     void terminalMontaInicioESaidasAPartirDoArquivoFornecido() throws IOException {
         String planta = lerCasaPadrao()
+                .replaceAll(";[0-9]+;[0-9]+;(HORIZONTAL|VERTICAL)", "")
                 .replace("porta-tv-jantar;sala-tv;norte;sala-jantar;sul",
                         "porta-tv-jantar;sala-tv;norte;sala-jantar;retorno")
                 .replace("[inicio]\nsala-tv", "[inicio]\nsala-jantar");

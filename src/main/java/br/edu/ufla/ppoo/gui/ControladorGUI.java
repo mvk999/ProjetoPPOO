@@ -3,7 +3,6 @@ package br.edu.ufla.ppoo.gui;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 
 import br.edu.ufla.ppoo.zuul.Analisador;
@@ -18,9 +17,8 @@ public class ControladorGUI {
     private final Jogo jogo;
     private final Analisador analisador;
 
-    private final HeuristicaAEstrela busca;
+    private final CenarioGrafico cenario;
     private final AnimacaoMapa animacao;
-    private final Map<String, Posicao> posicoes;
 
     private boolean partidaEncerrada;
     private boolean animacaoEmAndamento;
@@ -35,15 +33,14 @@ public class ControladorGUI {
     }
 
     ControladorGUI(JanelaSimulacao janela, Jogo jogo) {
+        this(janela, jogo, new CenarioGrafico(jogo.consultarCasa()));
+    }
+
+    ControladorGUI(JanelaSimulacao janela, Jogo jogo, CenarioGrafico cenario) {
         this.janela = janela;
         this.jogo = jogo;
+        this.cenario = cenario;
         this.analisador = new Analisador();
-
-        this.busca = new HeuristicaAEstrela(
-            CenarioDemonstracao.mapa()
-        );
-
-        this.posicoes = CenarioDemonstracao.posicoesPorId();
 
         this.partidaEncerrada = false;
         this.animacaoEmAndamento = false;
@@ -81,7 +78,7 @@ public class ControladorGUI {
         atualizarInformacoes(resultado);
         apresentarMensagens(resultado);
 
-        Posicao posicaoInicial = posicoes.get(resultado.ambienteId());
+        Posicao posicaoInicial = cenario.localizarComodo(resultado.ambienteId());
 
         if (posicaoInicial != null) {
             janela.exibirPosicao(posicaoInicial);
@@ -160,19 +157,8 @@ public class ControladorGUI {
 
     private void movimentarPersonagem(ResultadoAcao resultado) {
 
-        Posicao origem = posicoes.get(resultado.origemId());
-        Posicao destino = posicoes.get(resultado.ambienteId());
-
-        if (origem == null || destino == null) {
-
-            janela.adicionarMensagem(
-                "Não foi possível localizar a posição do ambiente no mapa."
-            );
-
-            return;
-        }
-
-        List<Posicao> caminho = busca.encontrarCaminho(origem, destino);
+        List<Posicao> caminho =
+                cenario.encontrarPercurso(resultado.origemId(), resultado.portaId(), resultado.ambienteId());
 
         if (caminho.isEmpty()) {
 

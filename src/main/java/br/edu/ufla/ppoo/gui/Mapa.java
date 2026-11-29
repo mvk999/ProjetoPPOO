@@ -3,6 +3,8 @@ package br.edu.ufla.ppoo.gui;
 import java.util.Map;
 import java.util.Set;
 
+import br.edu.ufla.ppoo.cenario.ConfiguracaoJogo.OrientacaoPorta;
+
 /**
  * Representa os dados fixos da grade, usados pela busca e pela visualização.
  *
@@ -13,6 +15,7 @@ public final class Mapa {
     private final int altura;
     private final Set<Posicao> paredes;
     private final Map<Posicao, String> letreiros;
+    private final Map<Posicao, OrientacaoPorta> portas;
 
     /**
      * Cria uma grade com cópias imutáveis dos dados fornecidos.
@@ -26,6 +29,20 @@ public final class Mapa {
      * @throws NullPointerException se alguma coleção, posição ou texto for nulo
      */
     public Mapa(int largura, int altura, Set<Posicao> paredes, Map<Posicao, String> letreiros) {
+        this(largura, altura, paredes, letreiros, Map.<Posicao, OrientacaoPorta>of());
+    }
+
+    /**
+     * Cria uma grade com portas visuais nas células transitáveis.
+     *
+     * @param largura número de colunas
+     * @param altura número de linhas
+     * @param paredes células bloqueadas por paredes
+     * @param letreiros textos nas células transitáveis
+     * @param portas orientação das portas por célula
+     */
+    Mapa(int largura, int altura, Set<Posicao> paredes, Map<Posicao, String> letreiros,
+            Map<Posicao, OrientacaoPorta> portas) {
         if (largura <= 0 || altura <= 0) {
             throw new IllegalArgumentException("As dimensões do mapa devem ser positivas.");
         }
@@ -33,6 +50,7 @@ public final class Mapa {
         this.altura = altura;
         this.paredes = Set.<Posicao>copyOf(paredes);
         this.letreiros = Map.<Posicao, String>copyOf(letreiros);
+        this.portas = Map.<Posicao, OrientacaoPorta>copyOf(portas);
 
         for (Posicao parede : this.paredes) {
             validarPosicao(parede);
@@ -41,6 +59,12 @@ public final class Mapa {
             validarPosicao(letreiro);
             if (this.paredes.contains(letreiro)) {
                 throw new IllegalArgumentException("Letreiro sobre uma parede em " + letreiro);
+            }
+        }
+        for (Posicao porta : this.portas.keySet()) {
+            validarPosicao(porta);
+            if (this.paredes.contains(porta)) {
+                throw new IllegalArgumentException("Porta visual sobre uma parede em " + porta);
             }
         }
     }
@@ -85,6 +109,15 @@ public final class Mapa {
      */
     public Map<Posicao, String> getLetreiros() {
         return letreiros;
+    }
+
+    /**
+     * Fornece a posição e a orientação das portas para o desenho do mapa.
+     *
+     * @return mapa imutável de portas por célula
+     */
+    Map<Posicao, OrientacaoPorta> getPortas() {
+        return portas;
     }
 
     /**
